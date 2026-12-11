@@ -1,6 +1,6 @@
-import { createCalc } from "./calc.js?v=66683d6";
-import { createSpeedView } from "./speed.js?v=66683d6";
-import { spriteImg } from "./sprites.js?v=66683d6";
+import { createCalc } from "./calc.js?v=bd8e0cd";
+import { createSpeedView } from "./speed.js?v=bd8e0cd";
+import { spriteImg } from "./sprites.js?v=bd8e0cd";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -451,7 +451,12 @@ function calcExtra(side) {
 }
 async function renderCalcCard(side) {
   const box = $(`#calc-${side} .cardbox`);
-  if (!cs[side]) { box.innerHTML = '<div class="card empty muted">Load a Pokémon from the team or the meta.</div>'; renderResults(); return; }
+  if (!cs[side]) {
+    box.innerHTML = `<div class="card empty muted"><div>
+      <input data-pick list="dl-species" placeholder="Type any Pokémon…" autocomplete="off" aria-label="Pokémon">
+      <div>…or load one from the team or the meta above.</div></div></div>`;
+    renderResults(); return;
+  }
   box.innerHTML = await cardHtml(cs[side], side, { extra: calcExtra(side) });
   refreshCard(box.firstElementChild, cs[side]);
 }
@@ -470,6 +475,11 @@ for (const side of ["a", "b"]) {
       if (v.startsWith("team:")) cs[side] = clean(members()[+v.slice(5)]);
       else if (v.startsWith("meta:")) cs[side] = await defaultSet(v.slice(5));
       else return;
+      autoField(cs[side]); save(); await renderCalcCard(side); return scheduleCalc();
+    }
+    if (t.dataset.pick !== undefined) { // ficha vacia: escribir el nombre
+      const f = resolveSpecies(t.value); if (!f) return;
+      cs[side] = await defaultSet(f);
       autoField(cs[side]); save(); await renderCalcCard(side); return scheduleCalc();
     }
     const p = cs[side]; if (!p) return;
@@ -567,7 +577,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=66683d6").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=bd8e0cd").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);

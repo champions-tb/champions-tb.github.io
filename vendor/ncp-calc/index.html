@@ -17,6 +17,48 @@
     <head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow">
+<link rel="preload" as="script" href="jquery-3.1.1.min.js">
+<link rel="preload" as="script" href="script_res/switch_mode.js">
+<link rel="preload" as="script" href="script_res/select2.min.js">
+<link rel="preload" as="script" href="script_res/pokedex.js">
+<link rel="preload" as="script" href="script_res/setdex_showdown.js">
+<link rel="preload" as="script" href="script_res/setdex_globalLink.js">
+<link rel="preload" as="script" href="script_res/setdex_nuggetBridge.js">
+<link rel="preload" as="script" href="script_res/setdex_tt2017.js">
+<link rel="preload" as="script" href="script_res/setdex_tt2018.js">
+<link rel="preload" as="script" href="script_res/setdex_tt2019.js">
+<link rel="preload" as="script" href="script_res/setdex_ncp-g3.js">
+<link rel="preload" as="script" href="script_res/setdex_ncp-g5.js">
+<link rel="preload" as="script" href="script_res/setdex_ncp-g6.js">
+<link rel="preload" as="script" href="script_res/setdex_ncp-g7.js">
+<link rel="preload" as="script" href="script_res/setdex_ncp-g8.js">
+<link rel="preload" as="script" href="script_res/setdex_ncp-g9.js">
+<link rel="preload" as="script" href="script_res/setdex_ncp-g10.js">
+<link rel="preload" as="script" href="script_res/setdex_smogon.js">
+<link rel="preload" as="script" href="script_res/setdex_dynamic-main.js">
+<link rel="preload" as="script" href="script_res/setdex_dynamic.js">
+<link rel="preload" as="script" href="script_res/setdex_custom.js">
+<link rel="preload" as="script" href="script_res/stat_data.js">
+<link rel="preload" as="script" href="script_res/type_data.js">
+<link rel="preload" as="script" href="script_res/nature_data.js">
+<link rel="preload" as="script" href="script_res/ability_data.js">
+<link rel="preload" as="script" href="script_res/item_data.js">
+<link rel="preload" as="script" href="script_res/move_data.js">
+<link rel="preload" as="script" href="script_res/user_teams.js">
+<link rel="preload" as="script" href="script_res/ap_calc.js">
+<link rel="preload" as="script" href="script_res/damage_MASTER.js">
+<link rel="preload" as="script" href="script_res/damage_SV.js">
+<link rel="preload" as="script" href="script_res/damage_xy.js">
+<link rel="preload" as="script" href="script_res/damage_dpp.js">
+<link rel="preload" as="script" href="script_res/damage_rse.js">
+<link rel="preload" as="script" href="script_res/damage_gsc.js">
+<link rel="preload" as="script" href="script_res/damage_rby.js">
+<link rel="preload" as="script" href="script_res/ko_chance.js">
+<link rel="preload" as="script" href="script_res/statuscalc.js">
+<link rel="preload" as="script" href="afd_res/spamton.js">
+<link rel="preload" as="script" href="afd_res/noise.js">
+<link rel="preload" as="script" href="afd_res/pokedex_afd24.js">
+<link rel="preload" as="script" href="afd_res/setdex_afd24.js">
         <link rel="icon" type="image/png" href="image_res/Favicon-32px.ico">
         <link rel="image_src" href="image_res/Logo Nimbasa City Post PNG.png" />
 
@@ -35,7 +77,7 @@
     <body class="dark">
         <div class="header">
             <div class="wrapper">
-                <span class="header-logo"><a href="http://nimbasacitypost.com" target="_blank" rel="noopener noreferrer"><img src="image_res/Logo Nimbasa City Post White Text PNG.png" alt="Nimbasa City Post" style="height: 45px;padding-top: 5px;" /></a></span><span class="nav"><a href="http://nimbasacitypost.com" target="_blank" rel="noopener noreferrer">Home</a> | <a href="http://play.pokemonshowdown.com/vgc" target="_blank" rel="noopener noreferrer">Showdown</a> | <a href="https://statcrusher.com/" target="_blank" rel="noopener noreferrer">StatCrusher</a> | <a href="https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw" target="_blank" rel="noopener noreferrer">VGCPastes Repository</a> | <a href="https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator" target="_blank" rel="noopener noreferrer">GitHub Page</a> | <a href="https://www.nimbasacitypost.com/2019/12/vgc-resources.html" target="_blank" rel="noopener noreferrer">Other VGC Resources</a><button class="btn" id="switchTheme">Dark theme</button><input class="btn-input" type="checkbox" id="switchDex" /><label class="btn dex-change gen-specific g8 g9 g10" for="switchDex" title="Include Pokémon that aren't in this gen?">National Dex</label><input class="btn-input" type="checkbox" id="toggleCustMods" /><label class="btn dex-change gen-specific g5 g6 g7 g8 g9 g10" for="toggleCustMods" title="Enable custom modifiers? (Technical; intended for mechanics testing)">Custom Mods</label></span>
+                <span class="header-logo"><a href="http://nimbasacitypost.com" target="_blank" rel="noopener noreferrer"><img src="data:," alt="Nimbasa City Post" style="height: 45px;padding-top: 5px;" /></a></span><span class="nav"><a href="http://nimbasacitypost.com" target="_blank" rel="noopener noreferrer">Home</a> | <a href="http://play.pokemonshowdown.com/vgc" target="_blank" rel="noopener noreferrer">Showdown</a> | <a href="https://statcrusher.com/" target="_blank" rel="noopener noreferrer">StatCrusher</a> | <a href="https://docs.google.com/spreadsheets/d/1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw" target="_blank" rel="noopener noreferrer">VGCPastes Repository</a> | <a href="https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator" target="_blank" rel="noopener noreferrer">GitHub Page</a> | <a href="https://www.nimbasacitypost.com/2019/12/vgc-resources.html" target="_blank" rel="noopener noreferrer">Other VGC Resources</a><button class="btn" id="switchTheme">Dark theme</button><input class="btn-input" type="checkbox" id="switchDex" /><label class="btn dex-change gen-specific g8 g9 g10" for="switchDex" title="Include Pokémon that aren't in this gen?">National Dex</label><input class="btn-input" type="checkbox" id="toggleCustMods" /><label class="btn dex-change gen-specific g5 g6 g7 g8 g9 g10" for="toggleCustMods" title="Enable custom modifiers? (Technical; intended for mechanics testing)">Custom Mods</label></span>
                 <div style="clear:both"></div>
             </div>
         </div>
@@ -170,41 +212,41 @@
                             <select class="team-selector small-select" id="p1-team-select" value="Untitled #"></select>
                         </div>
                         <div class="sidebarSlot hide" id="p1-slot1">
-                            <button class="pkmnsc" id="p1-pkmn1" type="button" onclick="loadSidebarSlot(1,1)"><img class="menu-sprite" id="p1-pkmn1-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p1-edit1" type="button" onclick="editSidebarSlot(1,1)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p1-trash1" type="button" onclick="removeSidebarSlot(1,1)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p1-pkmn1" type="button" onclick="loadSidebarSlot(1,1)"><img class="menu-sprite" id="p1-pkmn1-img" src="data:,"></button>
+                            <button class="editsc" id="p1-edit1" type="button" onclick="editSidebarSlot(1,1)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p1-trash1" type="button" onclick="removeSidebarSlot(1,1)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarSlot hide" id="p1-slot2">
-                            <button class="pkmnsc" id="p1-pkmn2" type="button" onclick="loadSidebarSlot(1,2)"><img class="menu-sprite" id="p1-pkmn2-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p1-edit2" type="button" onclick="editSidebarSlot(1,2)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p1-trash2" type="button" onclick="removeSidebarSlot(1,2)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p1-pkmn2" type="button" onclick="loadSidebarSlot(1,2)"><img class="menu-sprite" id="p1-pkmn2-img" src="data:,"></button>
+                            <button class="editsc" id="p1-edit2" type="button" onclick="editSidebarSlot(1,2)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p1-trash2" type="button" onclick="removeSidebarSlot(1,2)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarSlot hide" id="p1-slot3">
-                            <button class="pkmnsc" id="p1-pkmn3" type="button" onclick="loadSidebarSlot(1,3)"><img class="menu-sprite" id="p1-pkmn3-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p1-edit3" type="button" onclick="editSidebarSlot(1,3)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p1-trash3" type="button" onclick="removeSidebarSlot(1,3)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p1-pkmn3" type="button" onclick="loadSidebarSlot(1,3)"><img class="menu-sprite" id="p1-pkmn3-img" src="data:,"></button>
+                            <button class="editsc" id="p1-edit3" type="button" onclick="editSidebarSlot(1,3)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p1-trash3" type="button" onclick="removeSidebarSlot(1,3)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarSlot hide" id="p1-slot4">
-                            <button class="pkmnsc" id="p1-pkmn4" type="button" onclick="loadSidebarSlot(1,4)"><img class="menu-sprite" id="p1-pkmn4-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p1-edit4" type="button" onclick="editSidebarSlot(1,4)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p1-trash4" type="button" onclick="removeSidebarSlot(1,4)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p1-pkmn4" type="button" onclick="loadSidebarSlot(1,4)"><img class="menu-sprite" id="p1-pkmn4-img" src="data:,"></button>
+                            <button class="editsc" id="p1-edit4" type="button" onclick="editSidebarSlot(1,4)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p1-trash4" type="button" onclick="removeSidebarSlot(1,4)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarSlot hide" id="p1-slot5">
-                            <button class="pkmnsc" id="p1-pkmn5" type="button" onclick="loadSidebarSlot(1,5)"><img class="menu-sprite" id="p1-pkmn5-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p1-edit5" type="button" onclick="editSidebarSlot(1,5)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p1-trash5" type="button" onclick="removeSidebarSlot(1,5)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p1-pkmn5" type="button" onclick="loadSidebarSlot(1,5)"><img class="menu-sprite" id="p1-pkmn5-img" src="data:,"></button>
+                            <button class="editsc" id="p1-edit5" type="button" onclick="editSidebarSlot(1,5)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p1-trash5" type="button" onclick="removeSidebarSlot(1,5)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarSlot hide" id="p1-slot6">
-                            <button class="pkmnsc" id="p1-pkmn6" type="button" onclick="loadSidebarSlot(1,6)"><img class="menu-sprite" id="p1-pkmn6-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p1-edit6" type="button" onclick="editSidebarSlot(1,6)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p1-trash6" type="button" onclick="removeSidebarSlot(1,6)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p1-pkmn6" type="button" onclick="loadSidebarSlot(1,6)"><img class="menu-sprite" id="p1-pkmn6-img" src="data:,"></button>
+                            <button class="editsc" id="p1-edit6" type="button" onclick="editSidebarSlot(1,6)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p1-trash6" type="button" onclick="removeSidebarSlot(1,6)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarAdd" id="sb-add1">
                             <button class="addsc" id="p1-add" type="button" onclick="addSidebarSlot(1)" title="Add the current Pokémon to the sidebar.">+</button>
                         </div>
                         <div class="sidebarExportDelete hide" id="exp-del1">
                             <button class="halfsc" id="p1-export" type="button" onclick="exportSidebarTeam(1)" title="Export all Pokémon sets on the sidebar.">Export Team</button>
-                            <button class="halfsc" id="p1-delete" type="button" onclick="clearSidebar(1)" style="float:right;" title="Delete this team from the list of teams."><img width="10" height="10" src="image_res/scorch.png" /></button>
+                            <button class="halfsc" id="p1-delete" type="button" onclick="clearSidebar(1)" style="float:right;" title="Delete this team from the list of teams."><img width="10" height="10" src="data:," /></button>
                         </div>
                     </div>
                     <div class="info-group">
@@ -248,7 +290,7 @@
                         <label>Current HP</label>
                         <input class="current-hp calc-trigger" value="341" />/<span class="max-hp">341</span> (<input class="percent-hp calc-trigger" value="100" />%)
                         <input class="max move-max calc-trigger btn-input" type="checkbox" id="maxL" /><label class="btn btn-wide gen-specific g8" for="maxL" title="Dynamax this Pokémon?">Dynamax</label>
-                        <img class="gmax-icon gen-specific g8 hide" width="30" height="21" src="image_res/gigantamax-icon.png"><input class="gmax move-max calc-trigger gen-specific g8 hide" type="checkbox" id="gmaxL" title="Give this Pokémon the Gigantamax factor?" />
+                        <img class="gmax-icon gen-specific g8 hide" width="30" height="21" src="data:,"><input class="gmax move-max calc-trigger gen-specific g8 hide" type="checkbox" id="gmaxL" title="Give this Pokémon the Gigantamax factor?" />
                         <input class="tera move-tera calc-trigger btn-input" type="checkbox" id="teraL" /><label class="btn btn-wide gen-specific g9" for="teraL" title="Terastalize this Pokémon?">Terastalize</label>
                         <br />
                         <input class="hp-bar" type="range" min="0" max="714" step="1" value="714" />
@@ -335,7 +377,7 @@
                     </h4>
                 </div>
                 <div class="panel-body">
-                    <!--<img id="toge" align="center" src="image_res/toge_normal.png" height="150" alt="The Face of God, Colorized (2020)" style="display: block;  margin: 0 auto;">-->
+                    <!--<img id="toge" align="center" src="data:," height="150" alt="The Face of God, Colorized (2020)" style="display: block;  margin: 0 auto;">-->
                     <div class="gen-specific g3 g4 g5 g6 g7 g8 g9 g10" style="width: 11em; margin: 0 auto 5px;" title="Select the battle format.">
                         <input class="btn-input calc-trigger" type="radio" name="format" value="Singles" id="singles" checked="checked" /><label class="btn btn-left" for="singles">Singles</label>
                         <input class="btn-input calc-trigger" type="radio" name="format" value="Doubles" id="doubles" /><label class="btn btn-right" for="doubles">Doubles</label>
@@ -430,10 +472,10 @@
                     </div>
                     <div class="btn-group gen-specific g8">
                         <div class="left" title="Has this Pokémon's Weakness Policy been activated?">
-                            <input class="btn-input calc-trigger" type="checkbox" id="weakL" /><label class="btn btn-xwide" for="weakL"><img src="image_res/Weakness_Policy.png"><br>Weakness Policy</label>
+                            <input class="btn-input calc-trigger" type="checkbox" id="weakL" /><label class="btn btn-xwide" for="weakL"><img src="data:,"><br>Weakness Policy</label>
                         </div>
                         <div class="right" title="Has this Pokémon's Weakness Policy been activated?">
-                            <input class="btn-input calc-trigger" type="checkbox" id="weakR" /><label class="btn btn-xwide" for="weakR"><img src="image_res/Weakness_Policy.png"><br>Weakness Policy</label>
+                            <input class="btn-input calc-trigger" type="checkbox" id="weakR" /><label class="btn btn-xwide" for="weakR"><img src="data:,"><br>Weakness Policy</label>
                         </div>
                     </div>
                     <div class="btn-group gen-specific g4 g5 g6 g7 g8 g9 g10">
@@ -562,26 +604,26 @@
                     </div>
                     <div class="btn-group gen-specific g6 g7">
                         <div class="left" title="Has this Pokémon used Geomancy?">
-                            <input class="btn-input calc-trigger" type="checkbox" id="clangL" /><label class="btn btn-xwide" for="clangL"><img src="image_res/minisprites/716.png"><br>Geomancy</label>
+                            <input class="btn-input calc-trigger" type="checkbox" id="clangL" /><label class="btn btn-xwide" for="clangL"><img src="data:,"><br>Geomancy</label>
                         </div>
                         <div class="right" title="Has this Pokémon used Geomancy?">
-                            <input class="btn-input calc-trigger" type="checkbox" id="clangR" /><label class="btn btn-xwide" for="clangR"><img src="image_res/minisprites/716.png"><br>Geomancy</label>
+                            <input class="btn-input calc-trigger" type="checkbox" id="clangR" /><label class="btn btn-xwide" for="clangR"><img src="data:,"><br>Geomancy</label>
                         </div>
                     </div>
                     <div class="btn-group gen-specific g7">
                         <div class="left" title="Has this Pokémon used Extreme Evoboost?">
-                            <input class="btn-input calc-trigger" type="checkbox" id="evoL" /><label class="btn btn-xwide" for="evoL"><img src="image_res/133.png"><br>Extreme Evoboost</label>
+                            <input class="btn-input calc-trigger" type="checkbox" id="evoL" /><label class="btn btn-xwide" for="evoL"><img src="data:,"><br>Extreme Evoboost</label>
                         </div>
                         <div class="right" title="Has this Pokémon used Extreme Evoboost?">
-                            <input class="btn-input calc-trigger" type="checkbox" id="evoR" /><label class="btn btn-xwide" for="evoR"><img src="image_res/133.png"><br>Extreme Evoboost</label>
+                            <input class="btn-input calc-trigger" type="checkbox" id="evoR" /><label class="btn btn-xwide" for="evoR"><img src="data:,"><br>Extreme Evoboost</label>
                         </div>
                     </div>
                     <div class="btn-group format-specific gen-specific g9 g10">
                         <div class="left" title="Has this Pokémon eaten a Tatsugiri?">
-                            <input class="btn-input calc-trigger" type="checkbox" id="tatsuL" /><label class="btn btn-xwide" for="tatsuL"><img src="image_res/Tatsugiri.png" width="58" height="58"><br>Commander</label>
+                            <input class="btn-input calc-trigger" type="checkbox" id="tatsuL" /><label class="btn btn-xwide" for="tatsuL"><img src="data:," width="58" height="58"><br>Commander</label>
                         </div>
                         <div class="right" title="Has this Pokémon eaten a Tatsugiri?">
-                            <input class="btn-input calc-trigger" type="checkbox" id="tatsuR" /><label class="btn btn-xwide" for="tatsuR"><img src="image_res/Tatsugiri.png" width="58" height="58"><br>Commander</label>
+                            <input class="btn-input calc-trigger" type="checkbox" id="tatsuR" /><label class="btn btn-xwide" for="tatsuR"><img src="data:," width="58" height="58"><br>Commander</label>
                         </div>
                     </div>
                     <div class="btn-group gen-specific g2">
@@ -719,41 +761,41 @@
                             <select class="team-selector small-select" id="p2-team-select" value="Untitled #"></select>
                         </div>
                         <div class="sidebarSlot hide" id="p2-slot1">
-                            <button class="pkmnsc" id="p2-pkmn1" type="button" onclick="loadSidebarSlot(2,1)"><img class="menu-sprite" id="p2-pkmn1-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p2-edit1" type="button" onclick="editSidebarSlot(2,1)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p2-trash1" type="button" onclick="removeSidebarSlot(2,1)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p2-pkmn1" type="button" onclick="loadSidebarSlot(2,1)"><img class="menu-sprite" id="p2-pkmn1-img" src="data:,"></button>
+                            <button class="editsc" id="p2-edit1" type="button" onclick="editSidebarSlot(2,1)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p2-trash1" type="button" onclick="removeSidebarSlot(2,1)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarSlot hide" id="p2-slot2">
-                            <button class="pkmnsc" id="p2-pkmn2" type="button" onclick="loadSidebarSlot(2,2)"><img class="menu-sprite" id="p2-pkmn2-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p2-edit2" type="button" onclick="editSidebarSlot(2,2)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p2-trash2" type="button" onclick="removeSidebarSlot(2,2)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p2-pkmn2" type="button" onclick="loadSidebarSlot(2,2)"><img class="menu-sprite" id="p2-pkmn2-img" src="data:,"></button>
+                            <button class="editsc" id="p2-edit2" type="button" onclick="editSidebarSlot(2,2)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p2-trash2" type="button" onclick="removeSidebarSlot(2,2)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarSlot hide" id="p2-slot3">
-                            <button class="pkmnsc" id="p2-pkmn3" type="button" onclick="loadSidebarSlot(2,3)"><img class="menu-sprite" id="p2-pkmn3-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p2-edit3" type="button" onclick="editSidebarSlot(2,3)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p2-trash3" type="button" onclick="removeSidebarSlot(2,3)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p2-pkmn3" type="button" onclick="loadSidebarSlot(2,3)"><img class="menu-sprite" id="p2-pkmn3-img" src="data:,"></button>
+                            <button class="editsc" id="p2-edit3" type="button" onclick="editSidebarSlot(2,3)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p2-trash3" type="button" onclick="removeSidebarSlot(2,3)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarSlot hide" id="p2-slot4">
-                            <button class="pkmnsc" id="p2-pkmn4" type="button" onclick="loadSidebarSlot(2,4)"><img class="menu-sprite" id="p2-pkmn4-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p2-edit4" type="button" onclick="editSidebarSlot(2,4)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p2-trash4" type="button" onclick="removeSidebarSlot(2,4)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p2-pkmn4" type="button" onclick="loadSidebarSlot(2,4)"><img class="menu-sprite" id="p2-pkmn4-img" src="data:,"></button>
+                            <button class="editsc" id="p2-edit4" type="button" onclick="editSidebarSlot(2,4)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p2-trash4" type="button" onclick="removeSidebarSlot(2,4)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarSlot hide" id="p2-slot5">
-                            <button class="pkmnsc" id="p2-pkmn5" type="button" onclick="loadSidebarSlot(2,5)"><img class="menu-sprite" id="p2-pkmn5-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p2-edit5" type="button" onclick="editSidebarSlot(2,5)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p2-trash5" type="button" onclick="removeSidebarSlot(2,5)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p2-pkmn5" type="button" onclick="loadSidebarSlot(2,5)"><img class="menu-sprite" id="p2-pkmn5-img" src="data:,"></button>
+                            <button class="editsc" id="p2-edit5" type="button" onclick="editSidebarSlot(2,5)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p2-trash5" type="button" onclick="removeSidebarSlot(2,5)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarSlot hide" id="p2-slot6">
-                            <button class="pkmnsc" id="p2-pkmn6" type="button" onclick="loadSidebarSlot(2,6)"><img class="menu-sprite" id="p2-pkmn6-img" src="image_res/empty-slot.png"></button>
-                            <button class="editsc" id="p2-edit6" type="button" onclick="editSidebarSlot(2,6)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="image_res/save.png" /></button>
-                            <button class="trashsc" id="p2-trash6" type="button" onclick="removeSidebarSlot(2,6)" title="Remove from the sidebar."><img width="10" height="10" src="image_res/trash.png" /></button>
+                            <button class="pkmnsc" id="p2-pkmn6" type="button" onclick="loadSidebarSlot(2,6)"><img class="menu-sprite" id="p2-pkmn6-img" src="data:,"></button>
+                            <button class="editsc" id="p2-edit6" type="button" onclick="editSidebarSlot(2,6)" title="Overwrite this slot with what's currently in the panel."><img width="10" height="10" src="data:," /></button>
+                            <button class="trashsc" id="p2-trash6" type="button" onclick="removeSidebarSlot(2,6)" title="Remove from the sidebar."><img width="10" height="10" src="data:," /></button>
                         </div>
                         <div class="sidebarAdd" id="sb-add2">
                             <button class="addsc" id="p2-add" type="button" onclick="addSidebarSlot(2)" title="Add the current Pokémon to the sidebar.">+</button>
                         </div>
                         <div class="sidebarExportDelete hide" id="exp-del2">
                             <button class="halfsc" id="p2-export" type="button" onclick="exportSidebarTeam(2)" title="Export all Pokémon sets on the sidebar.">Export Team</button>
-                            <button class="halfsc" id="p2-delete" type="button" onclick="clearSidebar(2)" title="Delete this team from the list of teams."><img width="10" height="10" src="image_res/scorch.png" /></button>
+                            <button class="halfsc" id="p2-delete" type="button" onclick="clearSidebar(2)" title="Delete this team from the list of teams."><img width="10" height="10" src="data:," /></button>
                         </div>
                     </div>
                     <div class="info-group">
@@ -797,7 +839,7 @@
                         <label>Current HP</label>
                         <input class="current-hp calc-trigger" value="341" />/<span class="max-hp">341</span> (<input class="percent-hp calc-trigger" value="100" />%)
                         <input class="max move-max calc-trigger btn-input" type="checkbox" id="maxR" /><label class="btn btn-wide gen-specific g8" for="maxR" title="Dynamax this Pokémon?">Dynamax</label>
-                        <img class="gmax-icon gen-specific g8 hide" width="30" height="21" src="image_res/gigantamax-icon.png"><input class="gmax move-max calc-trigger gen-specific g8 hide" type="checkbox" id="gmaxL" title="Give this Pokémon the Gigantamax factor?" />
+                        <img class="gmax-icon gen-specific g8 hide" width="30" height="21" src="data:,"><input class="gmax move-max calc-trigger gen-specific g8 hide" type="checkbox" id="gmaxL" title="Give this Pokémon the Gigantamax factor?" />
                         <input class="tera move-tera calc-trigger btn-input" type="checkbox" id="teraR" /><label class="btn btn-wide gen-specific g9" for="teraR" title="Terastalize this Pokémon?">Terastalize</label>
                         <br />
                         <input class="hp-bar" type="range" min="0" max="714" step="1" value="714" />

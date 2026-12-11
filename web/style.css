@@ -21,7 +21,7 @@ input.bad{border-color:var(--bad);color:var(--bad)}
 #teamsel{min-width:180px;font-weight:600}
 #addname{flex:1}
 #team{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
-.card.empty{display:flex;align-items:center;justify-content:center;min-height:120px}
+.card.empty{display:flex;align-items:center;justify-content:center;min-height:120px}.card.empty>div{display:flex;flex-direction:column;gap:8px;align-items:center;width:80%;text-align:center}.card.empty input{width:100%}
 .card{border:1px solid var(--line);border-radius:6px;padding:8px}
 .card .r{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}
 .card .r1{grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr) auto}
