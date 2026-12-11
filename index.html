@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://play.pokemonshowdown.com; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="ctb-version" content="66683d6">
+<title>Champions Team Builder</title>
+<link rel="stylesheet" href="web/style.css?v=66683d6">
+</head>
+<body>
+<header>
+  <h1>Champions Team Builder</h1>
+  <nav id="tabs"><button data-tab="builder">Builder</button><button data-tab="speed">Speed</button></nav>
+  <span id="meta" class="muted"></span>
+  <span id="calcstate" class="muted">calculator: loading…</span>
+  <span class="sp"></span>
+  <span id="ver" class="muted"></span>
+</header>
+<main id="view-builder">
+  <section id="meta-panel">
+    <h2>Meta</h2>
+    <input id="search" type="search" placeholder="Filter ranking…" autocomplete="off">
+    <div id="ranking"></div>
+  </section>
+
+  <section id="team-panel">
+    <div class="teambar">
+      <select id="teamsel" title="Team"></select>
+      <button id="t-new">New</button>
+      <button id="t-rename">Rename</button>
+      <button id="t-dup">Duplicate</button>
+      <button id="t-del">Delete</button>
+      <span class="sp"></span>
+      <button id="t-import">Import</button>
+      <button id="export">Export</button>
+    </div>
+    <div class="row">
+      <input id="addname" list="dl-species" placeholder="Add any Pokémon (type its name)…" autocomplete="off">
+      <button id="addbtn">Add</button>
+      <span id="teamcount" class="muted"></span>
+    </div>
+    <div id="pastebox" hidden>
+      <textarea id="paste" placeholder="Showdown-style team text"></textarea>
+      <div class="row"><button id="paste-ok" hidden>Import as new team</button><button id="paste-close">Close</button></div>
+    </div>
+    <div id="team"></div>
+
+  </section>
+
+  <section id="detail-panel">
+    <h2>Details</h2>
+    <div id="detail" class="muted">Pick a Pokémon from the list or the team.</div>
+  </section>
+  <section id="calc-panel">
+    <div class="calcbar">
+      <h2>Damage calc</h2>
+      <span id="calcms" class="muted"></span>
+    </div>
+    <div class="calc-sides">
+      <div id="calc-a" class="cside">
+        <div class="row"><select data-load></select></div>
+        <div class="cardbox"></div>
+        <div id="res-a" class="results"></div>
+      </div>
+      <div id="calc-field" class="cfield">
+        <label>Weather <select id="weather"><option value="">None</option><option>Sun</option><option>Rain</option><option>Sand</option><option>Snow</option></select></label>
+        <label>Terrain <select id="terrain"><option value="">None</option><option>Electric</option><option>Grassy</option><option>Misty</option><option>Psychic</option></select></label>
+        <button id="calc-swap" title="Swap sides">⇄ Swap sides</button>
+        <table class="sideflags"><thead><tr><th>Left</th><th></th><th>Right</th></tr></thead><tbody id="sideflags"></tbody></table>
+      </div>
+      <div id="calc-b" class="cside">
+        <div class="row"><select data-load></select></div>
+        <div class="cardbox"></div>
+        <div id="res-b" class="results"></div>
+      </div>
+    </div>
+    <div id="calcout"></div>
+  </section>
+</main>
+<main id="view-speed" hidden>
+  <section id="spd-side">
+    <h2>Your Pokémon</h2>
+    <div class="row"><label class="inl">Team <select id="spd-teamsel"></select></label></div>
+    <div id="spd-team" class="spd-team"></div>
+    <div class="row"><input id="spd-pick" data-pick list="dl-species" placeholder="…or type any Pokémon" autocomplete="off"></div>
+    <div id="spd-me"></div>
+    <h2>Opponents</h2>
+    <div id="spd-opp" class="flags">
+      <label><input type="checkbox" data-o="tailwind"> Tailwind</label>
+      <label><input type="checkbox" data-o="para"> Paralyzed</label>
+      <label>Stage <select data-o="stage"><option value="6">+6</option><option value="5">+5</option><option value="4">+4</option><option value="3">+3</option><option value="2">+2</option><option value="1">+1</option><option value="0" selected>--</option><option value="-1">-1</option><option value="-2">-2</option><option value="-3">-3</option><option value="-4">-4</option><option value="-5">-5</option><option value="-6">-6</option></select></label>
+    </div>
+    <h2>Field</h2>
+    <div class="flags"><label><input type="checkbox" id="spd-tr"> Trick Room</label></div>
+  </section>
+  <section id="spd-main">
+    <div class="calcbar">
+      <h2>Speed tiers</h2>
+      <select id="spd-scope"><option value="meta">Meta (Pikalytics ranking)</option><option value="all">All Champions Pokémon</option></select>
+      <input id="spd-q" type="search" placeholder="Filter…" autocomplete="off">
+      <span id="spd-count" class="muted"></span>
+      <span class="legend"><i class="ahead"></i>moves before you <i class="tie"></i>tie <i class="behind"></i>you move first</span>
+    </div>
+    <div class="spd-wrap"><table id="spd-table"></table></div>
+  </section>
+  <section id="spd-near-panel">
+    <h2>Benchmarks</h2>
+    <div id="spd-near"></div>
+  </section>
+</main>
+<footer class="muted">
+  Usage stats from <a href="https://www.pikalytics.com" target="_blank" rel="noopener noreferrer">Pikalytics</a>, all credit to them.
+  Damage calc: <a href="https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator" target="_blank" rel="noopener noreferrer">NCP VGC Damage Calculator</a> (MIT).
+  Sprites and ability data: <a href="https://pokemonshowdown.com" target="_blank" rel="noopener noreferrer">Pokémon Showdown</a>.
+  <br>Unofficial, non-commercial fan project, not affiliated with Nintendo, Game Freak, Creatures or The Pokémon Company.
+  Pokémon and all related names are trademarks of their respective owners.
+</footer>
+<datalist id="dl-species"></datalist>
+<datalist id="dl-items"></datalist>
+<datalist id="dl-abilities"></datalist>
+<script type="module" src="web/app.js?v=66683d6"></script>
+</body>
+</html>
