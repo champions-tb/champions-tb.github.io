@@ -5,7 +5,7 @@ header{display:flex;gap:16px;align-items:baseline;padding:10px 16px;border-botto
 h1{font-size:18px;margin:0}h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:12px 0 8px}
 section>h2:first-child{margin-top:0}
 .muted{color:var(--mut);font-size:12px}
-footer{padding:8px 16px 14px;border-top:1px solid var(--line);margin-top:4px;line-height:1.6}footer a{color:var(--mut)}footer a:hover{color:var(--acc)}
+#credits{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;line-height:1.5}#credits a{color:var(--mut)}#credits a:hover{color:var(--acc)}
 main{display:grid;grid-template-columns:260px 1fr 320px;gap:12px;padding:12px;align-items:start}
 section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
 #ranking{max-height:80vh;overflow:auto;margin-top:8px}

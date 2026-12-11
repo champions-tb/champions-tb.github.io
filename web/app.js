@@ -1,6 +1,6 @@
-import { createCalc } from "./calc.js?v=bd8e0cd";
-import { createSpeedView } from "./speed.js?v=bd8e0cd";
-import { spriteImg } from "./sprites.js?v=bd8e0cd";
+import { createCalc } from "./calc.js?v=eb18c88";
+import { createSpeedView } from "./speed.js?v=eb18c88";
+import { spriteImg } from "./sprites.js?v=eb18c88";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -93,9 +93,10 @@ function parseStatPoints(str) {
   return o;
 }
 const clean = (p) => ({ forme: p.forme, nature: p.nature, ability: p.ability, item: p.item, moves: [...p.moves], sps: { ...p.sps } });
+/** Forma Mega cuya piedra es `item` (p. ej. Dragonite + Dragoninite -> Mega Dragonite), o null. */
+const megaForItem = (forme, item) => (!item || isMega(forme) ? null : D.formesOf(forme).find((f) => isMega(f) && calc.formeDefaults(f).item === item) || null);
 async function defaultSet(forme) {
   const d = await pikaFor(forme);
-  const fd = calc.formeDefaults(forme);
   const b = d?.builds?.[0];
   let s;
   if (b) s = { item: b.item || "", ability: b.ability || "", nature: b.nature || "Hardy", moves: [...(b.moves || [])], sps: parseStatPoints(b.stat_points) };
@@ -104,6 +105,8 @@ async function defaultSet(forme) {
     for (const [k, v] of Object.entries(d.spreads?.[0]?.spread || {})) if (PIKA_KEY[k]) sps[PIKA_KEY[k]] = v;
     s = { item: d.items?.[0]?.name || "", ability: d.abilities?.[0]?.name || "", nature: d.natures?.[0]?.name || "Hardy", moves: (d.moves || []).slice(0, 4).map((m) => m.name), sps };
   } else s = { item: "", ability: "", nature: "Hardy", moves: [], sps: {} };
+  forme = megaForItem(forme, s.item) || forme; // si el set mas usado lleva la Mega Stone, ya en forma Mega
+  const fd = calc.formeDefaults(forme);
   if (isMega(forme)) { s.ability = fd.ability; s.item = fd.item; }
   const abs = await abilitiesFor(forme);
   if (!abs.includes(s.ability)) s.ability = abs.includes(fd.ability) ? fd.ability : abs[0] || "";
@@ -397,10 +400,8 @@ async function importText(text) {
       else if (/ Nature$/.test(l)) p.nature = l.replace(/ Nature$/, "");
       else if (l.startsWith("- ")) p.moves.push(l.slice(2).split(" / ")[0].trim());
     }
-    if (!isMega(forme) && p.item) {
-      const mega = D.formesOf(forme).find((f) => isMega(f) && calc.formeDefaults(f).item === p.item);
-      if (mega) { p.forme = mega; p.ability = calc.formeDefaults(mega).ability; }
-    }
+    const mega = megaForItem(forme, p.item);
+    if (mega) { p.forme = mega; p.ability = calc.formeDefaults(mega).ability; }
     if (!p.ability) p.ability = calc.formeDefaults(p.forme).ability;
     p.moves = [0, 1, 2, 3].map((j) => p.moves[j] || "");
     out.push(p);
@@ -577,7 +578,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=bd8e0cd").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=eb18c88").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);
