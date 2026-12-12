@@ -52,7 +52,7 @@ textarea{width:100%;height:220px;margin-top:8px}
 .chips span{display:inline-block;background:#262b35;border-radius:10px;padding:1px 8px;margin:2px;font-size:12px;cursor:pointer}
 @media(max-width:1200px){main{grid-template-columns:1fr}#meta-panel{height:auto}#ranking{flex:none;max-height:80vh}}
 
-#calc-panel{grid-column:1/-1}
+#view-calc{grid-template-columns:minmax(0,1fr)}
 .calcbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.calcbar h2{margin:0}
 .calcbar label{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center}
 .calc-sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -132,14 +132,19 @@ input[type=range]{accent-color:var(--acc)}
 .spr-c{width:56px;height:56px;image-rendering:pixelated;margin:-6px -4px -6px -6px;flex:none}
 .rk .spr-xs{margin:-6px -2px}
 .spr-detail{float:right;margin:-8px -8px 0 0}
-#calc-panel .calc-sides{grid-template-columns:minmax(0,480px) 230px minmax(0,480px);justify-content:center}
+#calc-panel .calc-sides{grid-template-columns:minmax(0,480px) 290px minmax(0,480px);justify-content:center}
 #calc-panel .results{grid-template-columns:repeat(2,1fr)}
-.cfield{display:flex;flex-direction:column;gap:8px;padding-top:40px}
-.cfield>label{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);gap:6px}.cfield>label select{width:120px}
+.cfield{display:flex;flex-direction:column;gap:8px}.cfield h2{margin:8px 0 0}
+.fl{font-size:12px;color:var(--mut);margin-bottom:-4px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg label{flex:1 0 auto;position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:block;text-align:center;font-size:12px;padding:4px 5px;background:#11141a;border:1px solid var(--line);border-radius:4px}
+.seg label:hover span{border-color:var(--acc)}.seg input:checked+span{border-color:var(--acc);background:#1b2738}
+.seg input:focus-visible+span{outline:2px solid var(--acc)}
 .sideflags{border-collapse:collapse;font-size:12px;margin-top:4px}
 .sideflags th{font-weight:400;color:var(--mut);padding:3px 4px;text-align:center;white-space:nowrap}
 .sideflags thead th{font-size:11px;text-transform:uppercase}
 .sideflags td{text-align:center;padding:3px 6px}
 .sideflags tbody tr:hover{background:#262b35}
-@media(max-width:1000px){#calc-panel .calc-sides{grid-template-columns:1fr}.cfield{padding-top:0}}
+@media(max-width:1000px){#calc-panel .calc-sides{grid-template-columns:1fr}}
 .rk .n{display:flex;flex-direction:column;line-height:1.25}.rk .tl{display:flex;gap:3px}.rk .tl .t{margin-left:0}

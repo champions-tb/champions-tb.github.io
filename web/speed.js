@@ -1,7 +1,7 @@
 // Pestaña de velocidades: tu Pokemon (slider de SP de velocidad) contra las referencias de cada Pokemon
 // (0 SP, 32 SP, 32+ con naturaleza y el set mas usado de Pikalytics, marcado con ★).
 // La formula y los modificadores siguen a getFinalSpeed() de NCP (vendor/ncp-calc/script_res/damage_MASTER.js).
-import { spriteImg } from "./sprites.js?v=bf3d22d";
+import { spriteImg } from "./sprites.js?v=e7ea6fe";
 
 const MAX_SP = 32;
 const ABILITY_X2 = { Chlorophyll: "sun", "Swift Swim": "rain", "Sand Rush": "sand", "Slush Rush": "snow",

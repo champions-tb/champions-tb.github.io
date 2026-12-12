@@ -1,6 +1,6 @@
-import { createCalc } from "./calc.js?v=bf3d22d";
-import { createSpeedView } from "./speed.js?v=bf3d22d";
-import { spriteImg } from "./sprites.js?v=bf3d22d";
+import { createCalc } from "./calc.js?v=e7ea6fe";
+import { createSpeedView } from "./speed.js?v=e7ea6fe";
+import { spriteImg } from "./sprites.js?v=e7ea6fe";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -10,7 +10,8 @@ const STATUSES = ["Healthy", "Burned", "Paralyzed", "Poisoned", "Badly Poisoned"
 // Modificadores por lado. singleTarget: los ataques en area DE ESE LADO dan a un solo objetivo (calc.js lo pasa a NCP).
 const SIDE_FLAGS = [["helpingHand", "Helping Hand", "Helping Hand boosts this side's attacks"], ["reflect", "Reflect", ""], ["lightScreen", "Light Screen", ""],
   ["auroraVeil", "Aurora Veil", ""], ["friendGuard", "Friend Guard", "An ally with Friend Guard protects this side"],
-  ["singleTarget", "Spread = 1 target", "This side's spread moves (Heat Wave, Earthquake…) hit only one target: no 0.75× spread penalty"]];
+  ["tailwind", "Tailwind", "Doubles this side's Speed (affects Gyro Ball, Electro Ball, Wind Rider…)"],
+  ["singleTarget", "Single target", "This side's spread moves (Heat Wave, Earthquake…) hit only one target: no 0.75× spread penalty"]];
 const spr = (forme, cls) => (D?.pokedex[forme] ? spriteImg(forme, D.baseOf, cls) : "");
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -289,7 +290,7 @@ async function showDetail(forme, pikaName) {
       <div class="dl">Spreads</div>${(d.spreads || []).slice(0, 6).map((s) => `<div class="bar"><span style="width:auto">${Object.entries(s.spread).filter(([, v]) => v).map(([k, v]) => `${v} ${k.toUpperCase()}`).join(" / ")}</span><span>${s.usage}%</span></div>`).join("")}
       <div class="dl">Teammates</div><div class="chips">${(d.teammates || []).slice(0, 12).map((t) => `<span data-tm="${esc(t.name)}">${esc(t.name)} ${Math.round(t.usage)}%</span>`).join("")}</div>`;
   } else html += `<p class="muted">No Pikalytics details downloaded for this Pokémon.</p>`;
-  if (known) html += `<div class="row"><button data-addf="${esc(forme)}">Add to team</button><button data-calcf="${esc(forme)}">Send to calc (right)</button></div>`;
+  if (known) html += `<div class="row"><button data-addf="${esc(forme)}">Add to team</button></div>`;
   box.innerHTML = html;
   $("#detail-close").hidden = false;
 }
@@ -298,7 +299,6 @@ $("#detail-close").addEventListener("click", () => {
 });
 $("#detail").addEventListener("click", async (e) => {
   const a = e.target.closest("[data-addf]"); if (a) return addForme(a.dataset.addf);
-  const c = e.target.closest("[data-calcf]"); if (c) { cs.b = await defaultSet(c.dataset.calcf); autoField(cs.b); save(); await renderCalcCard("b"); return scheduleCalc(); }
   const t = e.target.closest("[data-tm]"); if (t) showDetail(pikaToNcp(t.dataset.tm) || t.dataset.tm, t.dataset.tm);
 });
 
@@ -432,10 +432,19 @@ const AUTO_TERRAIN = { "Grassy Surge": "Grassy", "Misty Surge": "Misty", "Electr
 /** Si la habilidad del Pokemon recien puesto/cambiado pone clima o terreno, aplicarlo (como al entrar en combate). */
 function autoField(p) {
   const w = AUTO_WEATHER[p?.ability], t = AUTO_TERRAIN[p?.ability];
-  if (w) { cs.field.weather = w; ensureOption("#weather", w); $("#weather").value = w; }
-  if (t) { cs.field.terrain = t; $("#terrain").value = t; }
+  if (w) cs.field.weather = w;
+  if (t) cs.field.terrain = t;
+  if (w || t) renderField();
 }
-function ensureOption(sel, v) { if (![...$(sel).options].some((o) => o.value === v)) $(sel).add(new Option(v, v)); }
+const FIELD_OPTIONS = { weather: ["Sun", "Rain", "Sand", "Snow", ""], terrain: ["Grassy", "Psychic", "Electric", "Misty", ""] };
+/** Clima y terreno: una opcion activa en cada uno. Los climas especiales (Harsh Sun...) solo salen si estan puestos. */
+function renderField() {
+  for (const [id, opts] of Object.entries(FIELD_OPTIONS)) {
+    const cur = cs.field[id] || "";
+    const list = opts.includes(cur) ? opts : [cur, ...opts];
+    $("#" + id).innerHTML = list.map((v) => `<label><input type="radio" name="f-${id}" value="${esc(v)}"${v === cur ? " checked" : ""}><span>${esc(v || "None")}</span></label>`).join("");
+  }
+}
 function calcExtra(side) {
   const p = cs[side];
   const boosts = ["at", "df", "sa", "sd", "sp"].map((k) => `<label>${SL[k]}<select data-boost="${k}">${[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6]
@@ -454,7 +463,7 @@ async function renderCalcCard(side) {
   if (!cs[side]) {
     box.innerHTML = `<div class="card empty muted"><div>
       <input data-pick list="dl-species" placeholder="Type any Pokémon…" autocomplete="off" aria-label="Pokémon">
-      <div>…or load one from the team or the meta above.</div></div></div>`;
+      <div>…or load one from your team or the meta.</div></div></div>`;
     renderResults(); return;
   }
   box.innerHTML = await cardHtml(cs[side], side, { extra: calcExtra(side) });
@@ -502,13 +511,14 @@ for (const side of ["a", "b"]) {
     onSpInput(e.target, cs[side], e.target.closest(".card")); save(); scheduleCalc(250);
   });
   root.addEventListener("click", (e) => {
-    if (!e.target.closest("[data-save]")) return;
+    const btn = e.target.closest("[data-save]"); if (!btn) return;
     const p = cs[side]; if (!p) return;
     const i = members().findIndex((m) => m.forme === p.forme || D.baseOf[m.forme] === D.baseOf[p.forme]);
     if (i >= 0) { if (!confirm(`Replace ${members()[i].forme} in "${team().name}" with this set?`)) return; members()[i] = clean(p); }
     else if (members().length < TEAM_SIZE) members().push(clean(p));
     else return alert("The team is full.");
     save(); renderTeam();
+    btn.textContent = `Saved to ${team().name} ✓`; setTimeout(() => { btn.textContent = "Save set to team"; }, 1500); // el equipo esta en otra pestaña
   });
 }
 $("#calc-swap").addEventListener("click", async () => {
@@ -559,7 +569,7 @@ for (const side of ["a", "b"]) $(`#res-${side}`).addEventListener("click", (e) =
 
 // ---------- pestañas ----------
 function showTab(name) {
-  if (!["builder", "speed"].includes(name)) name = "builder";
+  if (!["builder", "calc", "speed"].includes(name)) name = "builder";
   for (const b of document.querySelectorAll("#tabs [data-tab]")) {
     b.classList.toggle("on", b.dataset.tab === name);
     $(`#view-${b.dataset.tab}`).hidden = b.dataset.tab !== name;
@@ -577,7 +587,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=bf3d22d").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=e7ea6fe").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);
@@ -597,8 +607,7 @@ async function init() {
   setTimeout(() => speed.preload(), 500); // datos del meta para Speed, en segundo plano
   if (!cs.a && members()[0]) cs.a = clean(members()[0]);
   if (!cs.b) { const n = index.downloaded.map(pikaToNcp).find((f) => f && f !== cs.a?.forme); if (n) cs.b = await defaultSet(n); }
-  if (cs.field.weather) ensureOption("#weather", cs.field.weather);
-  $("#weather").value = cs.field.weather || ""; $("#terrain").value = cs.field.terrain || "";
+  renderField();
   renderSideFlags();
   await Promise.all([renderCalcCard("a"), renderCalcCard("b")]);
   runCalc();

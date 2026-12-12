@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://play.pokemonshowdown.com; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
-<meta name="ctb-version" content="bf3d22d">
+<meta name="ctb-version" content="e7ea6fe">
 <link rel="icon" href="data:,">
 <title>Champions Team Builder</title>
-<link rel="stylesheet" href="web/style.css?v=bf3d22d">
+<link rel="stylesheet" href="web/style.css?v=e7ea6fe">
 </head>
 <body>
 <header>
   <h1>Champions Team Builder</h1>
-  <nav id="tabs"><button data-tab="builder">Builder</button><button data-tab="speed">Speed</button></nav>
+  <nav id="tabs"><button data-tab="builder">Builder</button><button data-tab="calc">Calculator</button><button data-tab="speed">Speed</button></nav>
   <span id="meta" class="muted"></span>
   <span id="calcstate" class="muted">calculator: loading…</span>
   <span class="sp"></span>
@@ -49,6 +49,8 @@
     <div class="dhead"><h2>Details</h2><button id="detail-close" title="Close details" aria-label="Close details" hidden>×</button></div>
     <div id="detail" class="muted">Pick a Pokémon from the list or the team.</div>
   </section>
+</main>
+<main id="view-calc" hidden>
   <section id="calc-panel">
     <div class="calcbar">
       <h2>Damage calc</h2>
@@ -61,9 +63,12 @@
         <div id="res-a" class="results"></div>
       </div>
       <div id="calc-field" class="cfield">
-        <label>Weather <select id="weather"><option value="">None</option><option>Sun</option><option>Rain</option><option>Sand</option><option>Snow</option></select></label>
-        <label>Terrain <select id="terrain"><option value="">None</option><option>Electric</option><option>Grassy</option><option>Misty</option><option>Psychic</option></select></label>
         <button id="calc-swap" title="Swap sides">⇄ Swap sides</button>
+        <h2>Field</h2>
+        <div class="fl">Weather</div>
+        <div id="weather" class="seg" role="radiogroup" aria-label="Weather"></div>
+        <div class="fl">Terrain</div>
+        <div id="terrain" class="seg" role="radiogroup" aria-label="Terrain"></div>
         <table class="sideflags"><thead><tr><th>Left</th><th></th><th>Right</th></tr></thead><tbody id="sideflags"></tbody></table>
       </div>
       <div id="calc-b" class="cside">
@@ -116,6 +121,6 @@
 <datalist id="dl-species"></datalist>
 <datalist id="dl-items"></datalist>
 <datalist id="dl-abilities"></datalist>
-<script type="module" src="web/app.js?v=bf3d22d"></script>
+<script type="module" src="web/app.js?v=e7ea6fe"></script>
 </body>
 </html>
