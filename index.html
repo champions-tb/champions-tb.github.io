@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://play.pokemonshowdown.com; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
-<meta name="ctb-version" content="eb18c88">
+<meta name="ctb-version" content="bf3d22d">
 <link rel="icon" href="data:,">
 <title>Champions Team Builder</title>
-<link rel="stylesheet" href="web/style.css?v=eb18c88">
+<link rel="stylesheet" href="web/style.css?v=bf3d22d">
 </head>
 <body>
 <header>
@@ -37,11 +37,6 @@
       <button id="t-import">Import</button>
       <button id="export">Export</button>
     </div>
-    <div class="row">
-      <input id="addname" list="dl-species" placeholder="Add any Pokémon (type its name)…" autocomplete="off">
-      <button id="addbtn">Add</button>
-      <span id="teamcount" class="muted"></span>
-    </div>
     <div id="pastebox" hidden>
       <textarea id="paste" placeholder="Showdown-style team text"></textarea>
       <div class="row"><button id="paste-ok" hidden>Import as new team</button><button id="paste-close">Close</button></div>
@@ -51,7 +46,7 @@
   </section>
 
   <section id="detail-panel">
-    <h2>Details</h2>
+    <div class="dhead"><h2>Details</h2><button id="detail-close" title="Close details" aria-label="Close details" hidden>×</button></div>
     <div id="detail" class="muted">Pick a Pokémon from the list or the team.</div>
   </section>
   <section id="calc-panel">
@@ -99,8 +94,8 @@
       Usage stats from <a href="https://www.pikalytics.com" target="_blank" rel="noopener noreferrer">Pikalytics</a>, all credit to them.
       Damage calc: <a href="https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator" target="_blank" rel="noopener noreferrer">NCP VGC Damage Calculator</a> (MIT).
       Sprites and ability data: <a href="https://pokemonshowdown.com" target="_blank" rel="noopener noreferrer">Pokémon Showdown</a>.
-      <br><br>Unofficial, non-commercial fan project, not affiliated with Nintendo, Game Freak, Creatures or The Pokémon Company.
-      Pokémon and all related names are trademarks of their respective owners.
+      <p>Unofficial, non-commercial fan project, not affiliated with Nintendo, Game Freak, Creatures or The Pokémon Company.
+      Pokémon and all related names are trademarks of their respective owners.</p>
     </div>
   </section>
   <section id="spd-main">
@@ -121,6 +116,6 @@
 <datalist id="dl-species"></datalist>
 <datalist id="dl-items"></datalist>
 <datalist id="dl-abilities"></datalist>
-<script type="module" src="web/app.js?v=eb18c88"></script>
+<script type="module" src="web/app.js?v=bf3d22d"></script>
 </body>
 </html>

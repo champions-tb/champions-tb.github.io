@@ -5,10 +5,16 @@ header{display:flex;gap:16px;align-items:baseline;padding:10px 16px;border-botto
 h1{font-size:18px;margin:0}h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:12px 0 8px}
 section>h2:first-child{margin-top:0}
 .muted{color:var(--mut);font-size:12px}
-#credits{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;line-height:1.5}#credits a{color:var(--mut)}#credits a:hover{color:var(--acc)}
+#credits{margin-top:14px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;line-height:1.4}#credits p{margin:8px 0 0}#credits a{color:var(--mut)}#credits a:hover{color:var(--acc)}
 main{display:grid;grid-template-columns:260px 1fr 320px;gap:12px;padding:12px;align-items:start}
 section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
-#ranking{max-height:80vh;overflow:auto;margin-top:8px}
+/* Meta mide lo mismo que el equipo con 6 Pokémon: barra + 3 filas de fichas (--card-h) + huecos y bordes */
+:root{--card-h:294px;--team-h:calc(3*var(--card-h) + 92px)}
+#meta-panel{display:flex;flex-direction:column;height:var(--team-h)}
+#ranking{flex:1;min-height:0;overflow:auto;margin-top:8px}
+.rk-head{position:sticky;top:0;z-index:1;background:var(--panel);color:var(--mut);font-size:11px;text-transform:uppercase;text-align:right;padding:0 40px 4px 6px;border-bottom:1px solid var(--line)}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}.dhead h2{margin:0}
+#detail-close{padding:0 8px;line-height:20px;font-size:16px}
 .rk{display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:4px;cursor:pointer}
 .rk:hover{background:#262b35}.rk .n{flex:1}.rk .u{color:var(--mut);font-variant-numeric:tabular-nums}
 .rk button{padding:1px 8px}
@@ -19,12 +25,13 @@ input[type=search]{width:100%}
 input.bad{border-color:var(--bad);color:var(--bad)}
 .teambar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.teambar .sp{flex:1}
 #teamsel{min-width:180px;font-weight:600}
-#addname{flex:1}
-#team{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+#team{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 10px}
+#team .card{min-height:var(--card-h)}.card.slot input{width:100%}
 .card.empty{display:flex;align-items:center;justify-content:center;min-height:120px}.card.empty>div{display:flex;flex-direction:column;gap:8px;align-items:center;width:80%;text-align:center}.card.empty input{width:100%}
 .card{border:1px solid var(--line);border-radius:6px;padding:8px}
 .card .r{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}
 .card .r1{grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr) auto}
+.card .lbl{margin-bottom:1px;font-size:10px;line-height:14px;color:var(--mut)}
 .card .name{font-weight:600}
 .card .types{margin:-2px 0 4px}
 .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:6px;text-align:center}
@@ -43,7 +50,7 @@ textarea{width:100%;height:220px;margin-top:8px}
 .bar span:first-child{width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dl{margin:10px 0 4px;color:var(--mut);font-size:12px;text-transform:uppercase}
 .chips span{display:inline-block;background:#262b35;border-radius:10px;padding:1px 8px;margin:2px;font-size:12px;cursor:pointer}
-@media(max-width:1200px){main{grid-template-columns:1fr}}
+@media(max-width:1200px){main{grid-template-columns:1fr}#meta-panel{height:auto}#ranking{flex:none;max-height:80vh}}
 
 #calc-panel{grid-column:1/-1}
 .calcbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.calcbar h2{margin:0}

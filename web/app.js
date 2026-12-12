@@ -1,6 +1,6 @@
-import { createCalc } from "./calc.js?v=eb18c88";
-import { createSpeedView } from "./speed.js?v=eb18c88";
-import { spriteImg } from "./sprites.js?v=eb18c88";
+import { createCalc } from "./calc.js?v=bf3d22d";
+import { createSpeedView } from "./speed.js?v=bf3d22d";
+import { spriteImg } from "./sprites.js?v=bf3d22d";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -144,10 +144,12 @@ async function cardHtml(p, key, { removable = false, extra = "" } = {}) {
     </div>
     <div class="types">${types(p.forme).map((t) => `<span class="t">${t}</span>`).join("")}</div>
     </div></div>
+    <div class="r lbl"><span>Ability</span><span>Item</span></div>
     <div class="r">
       <select data-f="ability" title="Ability">${abs.map((a) => `<option${a === p.ability ? " selected" : ""}>${esc(a)}</option>`).join("")}</select>
       <input data-f="item" list="dl-items" value="${esc(p.item)}" placeholder="Item">
     </div>
+    <div class="r lbl"><span>Moves</span></div>
     <div class="r">${mv(0)}${mv(1)}</div>
     <div class="r">${mv(2)}${mv(3)}</div>
     <datalist id="dl-mv-${key}">${moveList}</datalist>
@@ -219,7 +221,7 @@ document.addEventListener("input", (e) => { if (e.target.matches?.("input[list]"
 function canonical(t, v) { // valor valido con sus mayusculas correctas, o null
   const f = t.dataset.f || "", lc = v.trim().toLowerCase();
   const find = (list) => list.find((x) => x.toLowerCase() === lc) || null;
-  if (f === "species" || t.dataset.pick !== undefined || t.id === "addname") return resolveSpecies(v);
+  if (f === "species" || t.dataset.pick !== undefined) return resolveSpecies(v);
   if (f === "item") return find(D.items);
   if (f.startsWith("move")) return find(D.moves);
   return v;
@@ -247,11 +249,11 @@ document.addEventListener("focusout", (e) => {
 function renderRanking() {
   const q = $("#search").value.trim().toLowerCase();
   const rows = index.ranking.filter((p) => !q || p.name.toLowerCase().includes(q));
-  $("#ranking").innerHTML = rows.map((p) => `
+  $("#ranking").innerHTML = !rows.length ? '<span class="muted">No matches</span>' : '<div class="rk-head">Usage</div>' + rows.map((p) => `
     <div class="rk" data-n="${esc(p.name)}">
       ${spr(pikaToNcp(p.name), "spr-xs")}<span class="n"><span>${esc(p.name)}</span><span class="tl">${(p.types || []).map((t) => `<span class="t">${esc(t)}</span>`).join("")}</span></span>
       <span class="u">${p.usage ?? ""}%</span><button data-add="${esc(p.name)}" title="Add to team">+</button>
-    </div>`).join("") || '<span class="muted">No matches</span>';
+    </div>`).join("");
 }
 $("#ranking").addEventListener("click", (e) => {
   const add = e.target.closest("[data-add]");
@@ -268,6 +270,7 @@ function bars(list, key = "ingame") {
     return `<div class="bar"><span title="${esc(x.name)}">${esc(x.name)}</span><i style="width:${Math.min(100, v)}px"></i><span>${v}%</span></div>`;
   }).join("");
 }
+const DETAIL_EMPTY = $("#detail").innerHTML;
 async function showDetail(forme, pikaName) {
   const box = $("#detail");
   box.classList.remove("muted");
@@ -288,7 +291,11 @@ async function showDetail(forme, pikaName) {
   } else html += `<p class="muted">No Pikalytics details downloaded for this Pokémon.</p>`;
   if (known) html += `<div class="row"><button data-addf="${esc(forme)}">Add to team</button><button data-calcf="${esc(forme)}">Send to calc (right)</button></div>`;
   box.innerHTML = html;
+  $("#detail-close").hidden = false;
 }
+$("#detail-close").addEventListener("click", () => {
+  $("#detail").innerHTML = DETAIL_EMPTY; $("#detail").classList.add("muted"); $("#detail-close").hidden = true;
+});
 $("#detail").addEventListener("click", async (e) => {
   const a = e.target.closest("[data-addf]"); if (a) return addForme(a.dataset.addf);
   const c = e.target.closest("[data-calcf]"); if (c) { cs.b = await defaultSet(c.dataset.calcf); autoField(cs.b); save(); await renderCalcCard("b"); return scheduleCalc(); }
@@ -302,21 +309,12 @@ async function addForme(forme) {
   members().push(await defaultSet(forme));
   save(); renderTeam();
 }
-$("#addbtn").addEventListener("click", () => {
-  const f = resolveSpecies($("#addname").value);
-  if (!f) { $("#addname").classList.add("bad"); return; }
-  $("#addname").value = ""; $("#addname").classList.remove("bad");
-  addForme(f);
-});
-$("#addname").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#addbtn").click(); });
-$("#addname").addEventListener("input", () => $("#addname").classList.remove("bad"));
-
 async function renderTeam() {
   const ms = members();
-  $("#teamcount").textContent = `${ms.length}/${TEAM_SIZE}`;
   const html = await Promise.all(ms.map((p, i) => cardHtml(p, "t" + i, { removable: true })));
-  $("#team").innerHTML = html.join("") || '<span class="muted">Empty team. Add Pokémon by name or from the ranking.</span>';
-  $("#team").querySelectorAll(".card").forEach((el) => refreshCard(el, ms[+el.dataset.k.slice(1)]));
+  if (ms.length < TEAM_SIZE) html.push(`<div class="card slot"><input class="name" data-pick list="dl-species" placeholder="Pokémon ${ms.length + 1}" autocomplete="off" aria-label="Pokémon ${ms.length + 1}"></div>`);
+  $("#team").innerHTML = html.join("");
+  $("#team").querySelectorAll(".card[data-k]").forEach((el) => refreshCard(el, ms[+el.dataset.k.slice(1)]));
   renderTeamSelect();
   renderLoadSelects();
 }
@@ -328,7 +326,7 @@ async function rerenderTeamCard(i) {
   renderLoadSelects();
 }
 $("#team").addEventListener("click", (e) => {
-  const card = e.target.closest(".card"); if (!card) return;
+  const card = e.target.closest(".card[data-k]"); if (!card) return;
   const i = +card.dataset.k.slice(1);
   if (e.target.closest("[data-rm]")) { members().splice(i, 1); save(); renderTeam(); return; }
   if (!e.target.closest("input,select,button")) showDetail(members()[i].forme);
@@ -340,6 +338,7 @@ $("#team").addEventListener("input", (e) => {
 });
 $("#team").addEventListener("change", async (e) => {
   if (e.target.dataset.sp) { if (e.target.value === "") { e.target.value = 0; } return; }
+  if (e.target.dataset.pick !== undefined) { const f = resolveSpecies(e.target.value); if (f) await addForme(f); return; } // hueco vacio
   const card = e.target.closest(".card"); if (!card) return;
   const i = +card.dataset.k.slice(1);
   const r = await applyChange(members()[i], e.target); if (!r) return;
@@ -578,7 +577,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=eb18c88").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=bf3d22d").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);
