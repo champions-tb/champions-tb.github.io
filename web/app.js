@@ -1,6 +1,6 @@
-import { createCalc } from "./calc.js?v=e7ea6fe";
-import { createSpeedView } from "./speed.js?v=e7ea6fe";
-import { spriteImg } from "./sprites.js?v=e7ea6fe";
+import { createCalc } from "./calc.js?v=5467fd1";
+import { createSpeedView } from "./speed.js?v=5467fd1";
+import { spriteImg } from "./sprites.js?v=5467fd1";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -126,10 +126,12 @@ function natureOptions(cur) {
     return `<option value="${n}"${n === cur ? " selected" : ""}>${n}${l}</option>`;
   }).join("");
 }
+// En un <datalist>, Firefox enseña solo el label de la opcion (Chrome y Edge, valor y label): ahi el label lleva tambien el nombre.
+const LABEL_ONLY = /Firefox\//.test(navigator.userAgent);
 async function cardHtml(p, key, { removable = false, extra = "" } = {}) {
   const d = await pikaFor(p.forme);
   const metaMoves = (d?.moves || []).map((m) => m.name);
-  const moveList = [...(d?.moves || []).map((m) => `<option value="${esc(m.name)}" label="meta ${m.ingame ?? m.tournament}%">`),
+  const moveList = [...(d?.moves || []).map((m) => `<option value="${esc(m.name)}" label="${LABEL_ONLY ? esc(m.name) + " · " : ""}meta ${m.ingame ?? m.tournament}%">`),
     ...D.moves.filter((m) => !metaMoves.includes(m)).map((m) => `<option value="${esc(m)}">`)].join("");
   const formes = D.formesOf(p.forme);
   const abs = await abilitiesFor(p.forme);
@@ -587,7 +589,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=e7ea6fe").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=5467fd1").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);
