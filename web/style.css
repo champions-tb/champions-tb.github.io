@@ -6,18 +6,19 @@ h1{font-size:18px;margin:0}h2{font-size:14px;text-transform:uppercase;letter-spa
 section>h2:first-child{margin-top:0}
 .muted{color:var(--mut);font-size:12px}
 #credits{margin-top:14px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;line-height:1.4}#credits p{margin:8px 0 0}#credits a{color:var(--mut)}#credits a:hover{color:var(--acc)}
-main{display:grid;grid-template-columns:260px 1fr 320px;gap:12px;padding:12px;align-items:start}
+main{display:grid;grid-template-columns:290px 1fr 320px;gap:12px;padding:12px;align-items:start}
 section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
 /* Meta mide lo mismo que el equipo con 6 Pokémon: barra + 3 filas de fichas (--card-h) + huecos y bordes */
 :root{--card-h:294px;--team-h:calc(3*var(--card-h) + 92px)}
 #meta-panel{display:flex;flex-direction:column;height:var(--team-h)}
 #ranking{flex:1;min-height:0;overflow:auto;margin-top:8px}
-.rk-head{position:sticky;top:0;z-index:1;background:var(--panel);color:var(--mut);font-size:11px;text-transform:uppercase;text-align:right;padding:0 40px 4px 6px;border-bottom:1px solid var(--line)}
+.rk-head{position:sticky;top:0;z-index:1;background:var(--panel);color:var(--mut);font-size:11px;text-transform:uppercase;display:flex;justify-content:space-between;padding:0 40px 4px 6px;border-bottom:1px solid var(--line)}
 .dhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}.dhead h2{margin:0}
 #detail-close{padding:0 8px;line-height:20px;font-size:16px}
 .rk{display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:4px;cursor:pointer}
 .rk:hover{background:#262b35}.rk .n{flex:1}.rk .u{color:var(--mut);font-variant-numeric:tabular-nums}
-.rk button{padding:1px 8px}
+.rk .pos,.rk-head span:first-child{flex:none;width:20px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.rk button{flex:none;padding:1px 8px}
 .t{display:inline-block;font-size:10px;padding:0 5px;border-radius:3px;background:#2c313c;margin-left:3px;text-transform:capitalize}
 input,select,textarea,button{background:#11141a;color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:4px 6px;font:inherit;min-width:0}
 button{cursor:pointer}button:hover{border-color:var(--acc)}

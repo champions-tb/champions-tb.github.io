@@ -1,6 +1,6 @@
-import { createCalc } from "./calc.js?v=5467fd1";
-import { createSpeedView } from "./speed.js?v=5467fd1";
-import { spriteImg } from "./sprites.js?v=5467fd1";
+import { createCalc } from "./calc.js?v=da55146";
+import { createSpeedView } from "./speed.js?v=da55146";
+import { spriteImg } from "./sprites.js?v=da55146";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -252,9 +252,9 @@ document.addEventListener("focusout", (e) => {
 function renderRanking() {
   const q = $("#search").value.trim().toLowerCase();
   const rows = index.ranking.filter((p) => !q || p.name.toLowerCase().includes(q));
-  $("#ranking").innerHTML = !rows.length ? '<span class="muted">No matches</span>' : '<div class="rk-head">Usage</div>' + rows.map((p) => `
+  $("#ranking").innerHTML = !rows.length ? '<span class="muted">No matches</span>' : '<div class="rk-head"><span>#</span><span>Usage</span></div>' + rows.map((p) => `
     <div class="rk" data-n="${esc(p.name)}">
-      ${spr(pikaToNcp(p.name), "spr-xs")}<span class="n"><span>${esc(p.name)}</span><span class="tl">${(p.types || []).map((t) => `<span class="t">${esc(t)}</span>`).join("")}</span></span>
+      <span class="pos">${p.rank ?? ""}</span>${spr(pikaToNcp(p.name), "spr-xs")}<span class="n"><span>${esc(p.name)}</span><span class="tl">${(p.types || []).map((t) => `<span class="t">${esc(t)}</span>`).join("")}</span></span>
       <span class="u">${p.usage ?? ""}%</span><button data-add="${esc(p.name)}" title="Add to team">+</button>
     </div>`).join("");
 }
@@ -589,7 +589,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=5467fd1").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=da55146").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);
