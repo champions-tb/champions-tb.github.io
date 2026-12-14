@@ -1,7 +1,7 @@
-import { createCalc } from "./calc.js?v=444f033";
-import { createSpeedView } from "./speed.js?v=444f033";
-import { createAnalysisView } from "./analysis.js?v=444f033";
-import { spriteImg } from "./sprites.js?v=444f033";
+import { createCalc } from "./calc.js?v=c1b2227";
+import { createSpeedView } from "./speed.js?v=c1b2227";
+import { createAnalysisView } from "./analysis.js?v=c1b2227";
+import { spriteImg } from "./sprites.js?v=c1b2227";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -591,7 +591,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=444f033").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=c1b2227").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);

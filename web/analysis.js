@@ -31,9 +31,9 @@ export function createAnalysisView(ctx) {
     $("#ana-types").innerHTML = "<thead><tr><th>Attack type</th><th>Weak</th><th>Resist</th></tr></thead><tbody>" + TYPES.map((t) => {
       const hits = ms.map((p) => ({ p, m: effectiveness(ctx.D().typeChart, t, ctx.types(p.forme), p.ability) }));
       const weak = hits.filter((x) => x.m > 1), res = hits.filter((x) => x.m < 1); // inmune cuenta como resistencia
-      return `<tr><th scope="row">${t}</th>
-        <td class="${weak.length > res.length ? "ahead" : ""}" title="${names(weak)}">${weak.length}</td>
-        <td class="${res.length > weak.length ? "behind" : ""}" title="${names(res)}">${res.length}</td></tr>`;
+      return `<tr><th scope="row" class="type type-${t.toLowerCase()}">${t}</th>
+        <td class="${weak.length > res.length ? "bad" : ""}" title="${names(weak)}">${weak.length}</td>
+        <td class="${res.length > weak.length ? "good" : ""}" title="${names(res)}">${res.length}</td></tr>`;
     }).join("") + "</tbody>";
   }
   $("#ana-teamsel").addEventListener("change", (e) => { ctx.selectTeam(e.target.value); show(); });
