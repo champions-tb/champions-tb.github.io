@@ -149,3 +149,11 @@ input[type=range]{accent-color:var(--acc)}
 .sideflags tbody tr:hover{background:#262b35}
 @media(max-width:1000px){#calc-panel .calc-sides{grid-template-columns:1fr}}
 .rk .n{display:flex;flex-direction:column;line-height:1.25}.rk .tl{display:flex;gap:3px}.rk .tl .t{margin-left:0}
+
+/* analisis */
+#view-analysis{grid-template-columns:minmax(0,420px)}
+#ana-teamsel{min-width:180px;font-weight:600}
+#ana-types{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#ana-types th,#ana-types td{padding:4px 12px;border-bottom:1px solid #22262e;text-align:center}
+#ana-types th{font-weight:500}#ana-types th:first-child{text-align:left}
+#ana-types thead th{font-size:11px;color:var(--mut);border-color:var(--line)}

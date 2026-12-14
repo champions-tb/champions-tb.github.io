@@ -1,6 +1,7 @@
-import { createCalc } from "./calc.js?v=da55146";
-import { createSpeedView } from "./speed.js?v=da55146";
-import { spriteImg } from "./sprites.js?v=da55146";
+import { createCalc } from "./calc.js?v=444f033";
+import { createSpeedView } from "./speed.js?v=444f033";
+import { createAnalysisView } from "./analysis.js?v=444f033";
+import { spriteImg } from "./sprites.js?v=444f033";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -17,7 +18,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 let index = { ranking: [], downloaded: [] };
-let calc = null, D = null, ABIL = {}, speed = null;
+let calc = null, D = null, ABIL = {}, speed = null, analysis = null;
 const sets = { moves: new Set(), items: new Set(), abilities: new Set() };
 const cache = new Map();
 
@@ -571,13 +572,14 @@ for (const side of ["a", "b"]) $(`#res-${side}`).addEventListener("click", (e) =
 
 // ---------- pestañas ----------
 function showTab(name) {
-  if (!["builder", "calc", "speed"].includes(name)) name = "builder";
+  if (!["builder", "calc", "speed", "analysis"].includes(name)) name = "builder";
   for (const b of document.querySelectorAll("#tabs [data-tab]")) {
     b.classList.toggle("on", b.dataset.tab === name);
     $(`#view-${b.dataset.tab}`).hidden = b.dataset.tab !== name;
   }
   store("ctb-tab", name);
   if (name === "speed" && speed) speed.show();
+  if (name === "analysis" && analysis) analysis.show();
 }
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
 
@@ -589,7 +591,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=da55146").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=444f033").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);
@@ -605,6 +607,8 @@ async function init() {
   speed = createSpeedView({ $, esc, load, store, D: () => D, index: () => index, team, members, teams: () => state.teams,
     newSet: (f) => defaultSet(f), selectTeam: (id) => { state.active = id; save(); renderTeam(); }, fetchPika, pikaToNcp, resolveSpecies, abilitiesFor,
     formeDefaults: (f) => calc.formeDefaults(f), onTeamChange: () => { save(); renderTeam(); } });
+  analysis = createAnalysisView({ $, esc, D: () => D, team, members, teams: () => state.teams, types,
+    selectTeam: (id) => { state.active = id; save(); renderTeam(); } });
   showTab(load("ctb-tab", "builder"));
   setTimeout(() => speed.preload(), 500); // datos del meta para Speed, en segundo plano
   if (!cs.a && members()[0]) cs.a = clean(members()[0]);

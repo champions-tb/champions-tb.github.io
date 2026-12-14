@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://play.pokemonshowdown.com; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
-<meta name="ctb-version" content="da55146">
+<meta name="ctb-version" content="444f033">
 <link rel="icon" href="data:,">
 <title>Champions Team Builder</title>
-<link rel="stylesheet" href="web/style.css?v=da55146">
+<link rel="stylesheet" href="web/style.css?v=444f033">
 </head>
 <body>
 <header>
   <h1>Champions Team Builder</h1>
-  <nav id="tabs"><button data-tab="builder">Builder</button><button data-tab="calc">Calculator</button><button data-tab="speed">Speed</button></nav>
+  <nav id="tabs"><button data-tab="builder">Builder</button><button data-tab="calc">Calculator</button><button data-tab="speed">Speed</button><button data-tab="analysis">Analysis</button></nav>
   <span id="meta" class="muted"></span>
   <span id="calcstate" class="muted">calculator: loading…</span>
   <span class="sp"></span>
@@ -118,9 +118,19 @@
     <div id="spd-near"></div>
   </section>
 </main>
+<main id="view-analysis" hidden>
+  <section>
+    <div class="calcbar">
+      <h2>Team defense</h2>
+      <label>Team <select id="ana-teamsel"></select></label>
+    </div>
+    <table id="ana-types"></table>
+    <p class="muted">Pokémon on the team weak to / resisting each attack type. Immunities count as resists. Abilities are included, items are not. Hover a number to see which Pokémon.</p>
+  </section>
+</main>
 <datalist id="dl-species"></datalist>
 <datalist id="dl-items"></datalist>
 <datalist id="dl-abilities"></datalist>
-<script type="module" src="web/app.js?v=da55146"></script>
+<script type="module" src="web/app.js?v=444f033"></script>
 </body>
 </html>
