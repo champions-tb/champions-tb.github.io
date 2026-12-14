@@ -151,7 +151,8 @@ input[type=range]{accent-color:var(--acc)}
 .rk .n{display:flex;flex-direction:column;line-height:1.25}.rk .tl{display:flex;gap:3px}.rk .tl .t{margin-left:0}
 
 /* analisis */
-#view-analysis{grid-template-columns:minmax(0,290px)}
+#view-analysis{grid-template-columns:290px minmax(0,840px)}
+@media(max-width:700px){#view-analysis{grid-template-columns:minmax(0,1fr)}}
 #ana-teamsel{width:170px;font-weight:600}
 #ana-types{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #ana-types th,#ana-types td{padding:3px 8px;border-bottom:1px solid #22262e;text-align:center}
@@ -162,3 +163,11 @@ input[type=range]{accent-color:var(--acc)}
 .type-fighting{background:#c97a2db3}.type-poison{background:#885aaeb3}.type-ground{background:#7c4438b3}.type-flying{background:#92bbdab3}.type-psychic{background:#c65979b3}.type-bug{background:#818d2db3}
 .type-rock{background:#a8a488b3}.type-ghost{background:#563764b3}.type-dragon{background:#647ec7b3}.type-dark{background:#4a3d3eb3}.type-steel{background:#6498a9b3}.type-fairy{background:#cc80c2b3}
 #ana-types thead th{font-size:11px;color:var(--mut);border-color:var(--line)}
+#ana-mu{width:100%;min-width:780px;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#ana-mu th,#ana-mu td{padding:2px 8px;height:27px;border-bottom:1px solid #22262e;text-align:left;font-weight:500}
+#ana-mu thead th{position:sticky;top:0;z-index:1;background:var(--panel);font-size:11px;color:var(--mut);border-color:var(--line)}
+#ana-mu td:first-child:not(.muted){color:var(--mut);text-align:right}#ana-mu thead th:first-child{width:42px}#ana-mu thead th:nth-child(2){width:176px}.cov-n{white-space:nowrap}
+#view-analysis .none{color:#ff5555;font-weight:700}#ana-mu thead button{padding:0;border:0;background:none;color:inherit}#ana-mu thead button:hover{color:var(--txt)}
+#ana-mu th[aria-sort=ascending] button,#ana-mu th[aria-sort=descending] button{color:var(--acc)}#ana-mu th[aria-sort=ascending] button::after{content:" ▴"}#ana-mu th[aria-sort=descending] button::after{content:" ▾"}
+.ana-wrap{max-height:calc(100vh - 200px);min-height:200px;overflow:auto}
+.cov-by{display:inline-flex;vertical-align:middle}.cov-n{display:flex}.cov-n,.cov-by{align-items:center;gap:8px}

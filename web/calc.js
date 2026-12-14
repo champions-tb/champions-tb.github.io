@@ -107,7 +107,32 @@ function api(w) {
       damageText: r.damageText, koChanceText: strip(r.koChanceText), rolls: Array.from(r.damage || []) };
   });
 
+  // ---------- via rapida para muchos cruces (pestaña Analysis) ----------
+  // Rellenar el formulario cuesta ~50 ms por lado; aqui se lee cada Pokemon una vez y se llama directamente al motor de NCP.
+  const FIELD_ABILITY = { "fairy-aura": "Fairy Aura", "dark-aura": "Dark Aura", "aura-break": "Aura Break", "tablets-of-ruin": "Tablets of Ruin",
+    "vessel-of-ruin": "Vessel of Ruin", "sword-of-ruin": "Sword of Ruin", "beads-of-ruin": "Beads of Ruin", neutralizingGas: "Neutralizing Gas" };
+  const copy = (p) => Object.assign(JSON.parse(JSON.stringify(p)), { hasType: p.hasType }); // el motor modifica lo que recibe
+  function snapshot(p) { return quiet(() => { setSide("#p1", p); return new w.Pokemon($("#p1")); }); }
+  function matchup(sa, sb, field = {}) {
+    const a = copy(sa), b = copy(sb);
+    const boxes = Object.entries(FIELD_ABILITY).map(([id, ab]) => { const el = $("#" + id), was = el.prop("checked"); el.prop("checked", a.ability === ab || b.ability === ab); return [el, was]; });
+    try {
+      quiet(() => setField(field));
+      const f = new w.Field(), res = w.calculateAllMoves(a, b, f);
+      const side = (i, att, def) => att.moves.map((mv, j) => {
+        if (!mv.bp || mv.category === "Status" || mv.isOHKO) return null;
+        const dmg = res[i][j].damage, [lo, hi] = w.calcMinMaxDamage(dmg, mv.hits), pc = (x) => Math.floor(x * 1000 / def.maxHP) / 10;
+        return { move: mv.name, min: pc(lo), max: pc(hi),
+          koChanceText: strip(w.getKOChanceText(dmg, mv, def, f.getSide(1 - i), att.ability === "Bad Dreams", att.item === "")) };
+      });
+      return { a: side(0, a, b), b: side(1, b, a) };
+    } finally { for (const [el, was] of boxes) el.prop("checked", was); }
+  }
+
   return {
+    /** Lee un set una vez; matchup(snapA, snapB, field) da los ataques de cada lado (null si no hacen daño directo). */
+    snapshot,
+    matchup,
     data: {
       pokedex,
       baseOf,

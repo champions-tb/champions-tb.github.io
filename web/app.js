@@ -1,7 +1,7 @@
-import { createCalc } from "./calc.js?v=c1b2227";
-import { createSpeedView } from "./speed.js?v=c1b2227";
-import { createAnalysisView } from "./analysis.js?v=c1b2227";
-import { spriteImg } from "./sprites.js?v=c1b2227";
+import { createCalc } from "./calc.js?v=82425f1";
+import { createSpeedView } from "./speed.js?v=82425f1";
+import { createAnalysisView } from "./analysis.js?v=82425f1";
+import { spriteImg } from "./sprites.js?v=82425f1";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -591,7 +591,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=c1b2227").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=82425f1").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);
@@ -607,7 +607,8 @@ async function init() {
   speed = createSpeedView({ $, esc, load, store, D: () => D, index: () => index, team, members, teams: () => state.teams,
     newSet: (f) => defaultSet(f), selectTeam: (id) => { state.active = id; save(); renderTeam(); }, fetchPika, pikaToNcp, resolveSpecies, abilitiesFor,
     formeDefaults: (f) => calc.formeDefaults(f), onTeamChange: () => { save(); renderTeam(); } });
-  analysis = createAnalysisView({ $, esc, D: () => D, team, members, teams: () => state.teams, types,
+  analysis = createAnalysisView({ $, esc, D: () => D, team, members, teams: () => state.teams, types, spr,
+    index: () => index, pikaToNcp, newSet: (f) => defaultSet(f), calc: () => calc, autoWeather: AUTO_WEATHER, autoTerrain: AUTO_TERRAIN,
     selectTeam: (id) => { state.active = id; save(); renderTeam(); } });
   showTab(load("ctb-tab", "builder"));
   setTimeout(() => speed.preload(), 500); // datos del meta para Speed, en segundo plano
