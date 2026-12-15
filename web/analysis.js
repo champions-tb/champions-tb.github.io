@@ -1,7 +1,7 @@
 // Pestaña de analisis.
 // - Team defense: para cada tipo de ataque, cuantos Pokemon del equipo son debiles y cuantos lo resisten.
 // - Matchups: cada rival del meta (con su set mas usado) contra el equipo, con el motor de daño de NCP: a quien hace OHKO o 2HKO
-//   y quien se lo hace a el. Los ataques de dos turnos (Electro Shot, Solar Beam...) cuentan como de uno (decision de Pablo).
+//   y quien del equipo es respuesta (ver answerWhy). Los ataques de dos turnos (Electro Shot, Solar Beam...) cuentan como de uno (decision de Pablo).
 // Team defense usa la tabla de tipos de NCP; las habilidades siguen a immunityChecks() y a los modificadores de damage_MASTER.js.
 const TYPES = ["Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison", "Ground", "Flying", "Psychic", "Bug",
   "Rock", "Ghost", "Dragon", "Dark", "Steel", "Fairy"];
@@ -34,9 +34,18 @@ export function bestKo(results) {
     const ohko = /OHKO/.test(m[0]), pct = +(m[1] ?? m[3] ?? 100);
     const n = ohko ? (pct >= 50 ? 1 : 2) : m[2] && pct >= 50 ? 2 : 0; // si puede hacer OHKO, el 2HKO se da por hecho
     if (!n || (n === 2 && ONE_SHOT.has(r.move))) continue;
-    if (!best || n < best.n || (n === best.n && r.max > best.max)) best = { n, move: r.move, min: r.min, max: r.max, text: r.koChanceText };
+    if (!best || n < best.n || (n === best.n && r.max > best.max)) best = { n, move: r.move, min: r.min, max: r.max, then: r.then, text: r.koChanceText };
   }
   return best;
+}
+/** Por que `us` (su mejor ataque) es respuesta a un rival cuyo mejor ataque es `them`, o null si no lo es. Regla decidida con Pablo:
+ *  le mata antes de que el rival le mate a el, es decir, necesita menos golpes, o los mismos siendo mas rapido (los empates no cuentan). */
+export function answerWhy(us, them, [mine, theirs]) {
+  const n = them?.n ?? 3, faster = mine > theirs;
+  if (!us || us.n > n || (us.n === n && !faster)) return null;
+  const ko = us.n === 1 ? "OHKOs it" : "2HKOs it";
+  if (faster && (us.n === 1 || us.n === n)) return `Faster (${mine} vs. ${theirs}) and ${ko} first`;
+  return `${us.n === 1 ? "Survives a hit" : "Takes its hits"} and ${ko}`;
 }
 const hits = (t) => t.ohko.length + t.hko2.length;
 const worst = (a, b) => a.answers.length - b.answers.length || hits(b) - hits(a) || b.ohko.length - a.ohko.length || a.f.rank - b.f.rank;
@@ -89,9 +98,10 @@ export function createAnalysisView(ctx) {
     for (const p of ms) {
       const sp = snap(p), r = ctx.calc().matchup(sp, sf, fieldFor(sp, sf));
       const them = bestKo(r.b), us = bestKo(r.a);
-      const txt = (who, k) => `${who}: ${k.move} ${k.min} - ${k.max}%\n${k.text}`;
+      const txt = (who, k) => `${who}: ${k.move} ${k.min} - ${k.max}%${k.then && k.n > 1 && k.then.max !== k.max ? `, then ${k.then.min} - ${k.then.max}%` : ""}\n${k.text}`;
       if (them) (them.n === 1 ? ohko : hko2).push({ forme: p.forme, title: txt(`vs. ${p.forme}`, them) });
-      if (us) answers.push({ forme: p.forme, title: txt(p.forme, us) });
+      const why = answerWhy(us, them, r.speed);
+      if (why) answers.push({ forme: p.forme, title: `${txt(p.forme, us)}\n${why}` });
     }
     return { f, ohko, hko2, answers };
   }

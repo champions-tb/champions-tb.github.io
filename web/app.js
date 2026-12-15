@@ -1,7 +1,7 @@
-import { createCalc } from "./calc.js?v=82425f1";
-import { createSpeedView } from "./speed.js?v=82425f1";
-import { createAnalysisView } from "./analysis.js?v=82425f1";
-import { spriteImg } from "./sprites.js?v=82425f1";
+import { createCalc } from "./calc.js?v=b4ef00c";
+import { createSpeedView } from "./speed.js?v=b4ef00c";
+import { createAnalysisView } from "./analysis.js?v=b4ef00c";
+import { spriteImg } from "./sprites.js?v=b4ef00c";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -539,12 +539,20 @@ $("#sideflags").addEventListener("change", (e) => {
 });
 for (const id of ["weather", "terrain"]) $("#" + id).addEventListener("change", (e) => { cs.field[id] = e.target.value; save(); scheduleCalc(); });
 
+$("#fairy-aura").addEventListener("change", (e) => { cs.field.fairyAura = e.target.checked; save(); scheduleCalc(); });
+/** Fairy Aura: marcada y fija si la tiene uno de los dos Pokemon; si no, lo que elija el usuario (p. ej. la tiene un aliado). */
+function renderAura() {
+  const own = [cs.a, cs.b].some((p) => p?.ability === "Fairy Aura"), box = $("#fairy-aura");
+  box.checked = own || !!cs.field.fairyAura; box.disabled = own;
+}
+
 let calcTimer = null, last = null;
 function scheduleCalc(delay = 30) { clearTimeout(calcTimer); calcTimer = setTimeout(runCalc, delay); }
 function runCalc() {
+  renderAura();
   if (!cs.a || !cs.b) { last = null; return renderResults(); }
   try {
-    last = calc.calculateBoth(cs.a, cs.b, { weather: cs.field.weather, terrain: cs.field.terrain, a: cs.field.a, b: cs.field.b });
+    last = calc.calculateBoth(cs.a, cs.b, { weather: cs.field.weather, terrain: cs.field.terrain, fairyAura: cs.field.fairyAura, a: cs.field.a, b: cs.field.b });
     $("#calcms").textContent = `${last.ms} ms`;
   } catch (e) { last = { error: e.message }; }
   renderResults();
@@ -591,7 +599,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=82425f1").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=b4ef00c").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);

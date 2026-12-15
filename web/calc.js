@@ -99,6 +99,8 @@ function api(w) {
     // En la app es del atacante: los ataques en area de ese lado dan a un objetivo.
     $("#singleTargetR").prop("checked", !!field.a?.singleTarget);
     $("#singleTargetL").prop("checked", !!field.b?.singleTarget);
+    // Fairy Aura afecta a todos: la puede tener un Pokemon que no es ninguno de los dos (matchup pone la suya despues).
+    $("#fairy-aura").prop("checked", !!field.fairyAura || ["#p1", "#p2"].some((s) => $(`${s} select.ability`).val() === "Fairy Aura"));
   }
   const readSide = (i, moves) => [0, 1, 2, 3].map((j) => {
     const r = w.damageResults[i][j];
@@ -113,24 +115,50 @@ function api(w) {
     "vessel-of-ruin": "Vessel of Ruin", "sword-of-ruin": "Sword of Ruin", "beads-of-ruin": "Beads of Ruin", neutralizingGas: "Neutralizing Gas" };
   const copy = (p) => Object.assign(JSON.parse(JSON.stringify(p)), { hasType: p.hasType }); // el motor modifica lo que recibe
   function snapshot(p) { return quiet(() => { setSide("#p1", p); return new w.Pokemon($("#p1")); }); }
+  // NCP repite el primer golpe en todos los turnos, pero Multiscale y las bayas que reducen daño solo valen para el primero.
+  const FULL_HP = ["Multiscale", "Shadow Shield"];
+  /** Daño de `att` desde el segundo golpe: el rival ya no esta al maximo de PS ni tiene la baya. null si nada de eso le afecta. */
+  function nextHits(i, att, def) {
+    const full = FULL_HP.includes(def.ability) && def.curHP === def.maxHP, berry = w.getBerryResistType(def.item);
+    if (!full && !berry) return null;
+    const run = (item) => {
+      const x = copy(att), y = copy(def);
+      if (full) y.curHP = y.maxHP - 1;
+      y.item = item;
+      const res = i ? w.calculateAllMoves(y, x, new w.Field())[1] : w.calculateAllMoves(x, y, new w.Field())[0];
+      return (j) => ({ damage: res[j].damage, move: x.moves[j] });
+    };
+    const eaten = berry && run(""), kept = full && run(def.item);
+    return (j, mv) => (berry && berry === mv.type ? eaten(j) : kept ? kept(j) : null);
+  }
+  /** Ejecuta `text` (getKOChanceText de NCP) haciendo que sume los golpes siguientes con el daño de `nx` en vez del primero. */
+  function withNextHits(nx, def, text) {
+    const orig = w.verifyKOChance;
+    w.verifyKOChance = (d, hp, eot, n, maxHP, tox, heal, threshold, ...rest) =>
+      orig(w.damageArrToDict(nx.damage, nx.move.hits, def.curHP, heal, threshold), hp, eot, n, maxHP, tox, heal, threshold, ...rest);
+    try { return text(); } finally { w.verifyKOChance = orig; }
+  }
   function matchup(sa, sb, field = {}) {
     const a = copy(sa), b = copy(sb);
-    const boxes = Object.entries(FIELD_ABILITY).map(([id, ab]) => { const el = $("#" + id), was = el.prop("checked"); el.prop("checked", a.ability === ab || b.ability === ab); return [el, was]; });
+    const boxes = Object.entries(FIELD_ABILITY).map(([id, ab]) => { const el = $("#" + id); return [el, el.prop("checked"), a.ability === ab || b.ability === ab]; });
     try {
       quiet(() => setField(field));
+      for (const [el, , on] of boxes) el.prop("checked", on);
       const f = new w.Field(), res = w.calculateAllMoves(a, b, f);
-      const side = (i, att, def) => att.moves.map((mv, j) => {
+      const side = (i, att, def, next) => att.moves.map((mv, j) => {
         if (!mv.bp || mv.category === "Status" || mv.isOHKO) return null;
-        const dmg = res[i][j].damage, [lo, hi] = w.calcMinMaxDamage(dmg, mv.hits), pc = (x) => Math.floor(x * 1000 / def.maxHP) / 10;
-        return { move: mv.name, min: pc(lo), max: pc(hi),
-          koChanceText: strip(w.getKOChanceText(dmg, mv, def, f.getSide(1 - i), att.ability === "Bad Dreams", att.item === "")) };
+        const dmg = res[i][j].damage, pc = (x) => Math.floor(x * 1000 / def.maxHP) / 10;
+        const range = (d, m) => { const [lo, hi] = w.calcMinMaxDamage(d, m.hits); return { min: pc(lo), max: pc(hi) }; };
+        const text = () => strip(w.getKOChanceText(dmg, mv, def, f.getSide(1 - i), att.ability === "Bad Dreams", att.item === ""));
+        const nx = next?.(j, mv); // {damage, move} desde el segundo golpe, si no es igual que el primero
+        return { move: mv.name, ...range(dmg, mv), koChanceText: nx ? withNextHits(nx, def, text) : text(), then: nx ? range(nx.damage, nx.move) : null };
       });
-      return { a: side(0, a, b), b: side(1, b, a) };
+      return { a: side(0, a, b, nextHits(0, sa, sb)), b: side(1, b, a, nextHits(1, sb, sa)), speed: [a.stats.sp, b.stats.sp] }; // velocidad final (Scarf, clima...)
     } finally { for (const [el, was] of boxes) el.prop("checked", was); }
   }
 
   return {
-    /** Lee un set una vez; matchup(snapA, snapB, field) da los ataques de cada lado (null si no hacen daño directo). */
+    /** Lee un set una vez; matchup(snapA, snapB, field) da los ataques de cada lado (null si no hacen daño directo) y sus velocidades finales. */
     snapshot,
     matchup,
     data: {

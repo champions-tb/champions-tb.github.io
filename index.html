@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://play.pokemonshowdown.com; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
-<meta name="ctb-version" content="82425f1">
+<meta name="ctb-version" content="b4ef00c">
 <link rel="icon" href="data:,">
 <title>Champions Team Builder</title>
-<link rel="stylesheet" href="web/style.css?v=82425f1">
+<link rel="stylesheet" href="web/style.css?v=b4ef00c">
 </head>
 <body>
 <header>
@@ -69,6 +69,7 @@
         <div id="weather" class="seg" role="radiogroup" aria-label="Weather"></div>
         <div class="fl">Terrain</div>
         <div id="terrain" class="seg" role="radiogroup" aria-label="Terrain"></div>
+        <label class="fl" title="Any Pokémon on the field with Fairy Aura (even one not shown here) boosts every Fairy-type move by 1.33×"><input type="checkbox" id="fairy-aura"> Fairy Aura on the field</label>
         <table class="sideflags"><thead><tr><th>Left</th><th></th><th>Right</th></tr></thead><tbody id="sideflags"></tbody></table>
       </div>
       <div id="calc-b" class="cside">
@@ -133,12 +134,12 @@
       <span id="ana-mu-sum" class="muted"></span>
     </div>
     <div class="ana-wrap"><table id="ana-mu"></table></div>
-    <p class="muted">Which of yours each meta Pokémon OHKOs or 2HKOs, and which of yours do the same to it (50%+ chance). 1v1 damage against its most used set, full HP, spread damage for spread moves; speed is not considered. Hover a sprite to see the damage, click a header to sort.</p>
+    <p class="muted"><b>Your answers</b>: yours that KO it (OHKO or 2HKO) before it KOs them: in fewer hits, or in the same number if they are faster. <b>OHKOs / 2HKOs</b>: which of yours it does that to. Hover a sprite to see why, click a header to sort.<br>1v1 against its most used set, full HP, 50%+ chance to KO, spread damage for spread moves. Move priority, Focus Sash and Sturdy are not considered.</p>
   </section>
 </main>
 <datalist id="dl-species"></datalist>
 <datalist id="dl-items"></datalist>
 <datalist id="dl-abilities"></datalist>
-<script type="module" src="web/app.js?v=82425f1"></script>
+<script type="module" src="web/app.js?v=b4ef00c"></script>
 </body>
 </html>
