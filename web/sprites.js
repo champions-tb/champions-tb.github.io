@@ -21,9 +21,9 @@ export function spriteIds(forme, baseOf = {}) {
   return [...new Set(ids)];
 }
 
-export function spriteImg(forme, baseOf, cls = "spr") {
+export function spriteImg(forme, baseOf, cls = "spr", alt2 = "") {
   const [first, ...alt] = spriteIds(forme, baseOf);
-  return `<img class="${cls}" loading="lazy" alt="" src="${BASE}${first}.png" data-alt="${alt.join(" ")}">`;
+  return `<img class="${cls}" loading="lazy" alt="${alt2}" src="${BASE}${first}.png" data-alt="${alt.join(" ")}">`;
 }
 
 // Un solo manejador para todos los sprites: si falla, probar el siguiente id; si no queda ninguno, ocultar.

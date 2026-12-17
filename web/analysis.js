@@ -3,6 +3,8 @@
 // - Matchups: cada rival del meta (con su set mas usado) contra el equipo, con el motor de daño de NCP: a quien hace OHKO o 2HKO
 //   y quien del equipo es respuesta (ver answerWhy). Los ataques de dos turnos (Electro Shot, Solar Beam...) cuentan como de uno (decision de Pablo).
 // Team defense usa la tabla de tipos de NCP; las habilidades siguen a immunityChecks() y a los modificadores de damage_MASTER.js.
+import { moreButton, toggleMore } from "./ui.js?v=ddc349d";
+
 const TYPES = ["Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison", "Ground", "Flying", "Psychic", "Bug",
   "Rock", "Ghost", "Dragon", "Dark", "Steel", "Fairy"];
 // Solo habilidades que dependen del tipo del ataque (no Bulletproof, Soundproof, Multiscale...).
@@ -76,8 +78,8 @@ export function createAnalysisView(ctx) {
       await yieldUi();
     }
   })());
-  const foeName = (f) => `<td>${f.rank}</td><th scope="row" title="${esc(`${f.types.join(" / ")} · ${f.ability} · ${f.set.item || "no item"}\n${f.set.moves.filter(Boolean).join(", ")}`)}"><span class="cov-n">${ctx.spr(f.forme, "spr-xs")}${esc(f.forme)}</span></th>`;
-  const sprites = (l) => `<span class="cov-by">${l.map((x) => `<span title="${esc(x.title)}">${ctx.spr(x.forme, "spr-xs")}</span>`).join("")}</span>`;
+  const foeName = (f) => `<td>${f.rank}</td><th scope="row" title="${esc(`${f.types.join(" / ")} · ${f.ability} · ${f.set.item || "no item"}\n${f.set.moves.filter(Boolean).join(", ")}`)}"><span class="cov-n">${ctx.spr(f.forme, "spr-xs")}${moreButton(esc(f.forme))}</span></th>`;
+  const sprites = (l) => `<span class="cov-by">${l.map((x) => `<span title="${esc(x.title)}">${ctx.spr(x.forme, "spr-xs", esc(x.forme))}</span>`).join(" ")}</span>`;
   const message = (id, text) => { $(`#${id}-sum`).textContent = ""; $("#" + id).innerHTML = `<tbody><tr><td class="muted">${text}</td></tr></tbody>`; };
 
   // ---------- emparejamientos ----------
@@ -112,11 +114,20 @@ export function createAnalysisView(ctx) {
     tr.innerHTML = `${foeName(t.f)}<td>${sprites(t.ohko)}</td><td>${sprites(t.hko2)}</td><td>${t.answers.length ? sprites(t.answers) : '<span class="none">None</span>'}</td>`;
     return tr;
   }
+  /** Lo mismo que sale al pasar el raton por la fila: el set del rival y el motivo de cada sprite. */
+  function rowDetails(t) {
+    const group = (label, l) => (l.length ? `<p><b>${label}</b></p><ul>${l.map((x) => `<li>${esc(x.title.replace(/\n/g, " · "))}</li>`).join("")}</ul>` : "");
+    return `<p>${esc(`${t.f.types.join(" / ")} · ${t.f.ability} · ${t.f.set.item || "no item"} · ${t.f.set.moves.filter(Boolean).join(", ")}`)}</p>`
+      + group("OHKOs", t.ohko) + group("2HKOs", t.hko2) + group("Your answers", t.answers);
+  }
   $("#ana-mu").addEventListener("click", (e) => {
+    const more = e.target.closest("[data-more]");
+    if (more) { const t = list.find((x) => x.tr === more.closest("tr")); if (t) toggleMore(more, rowDetails(t)); return; }
     const b = e.target.closest("[data-sort]"); if (!b) return;
     sort = b.dataset.sort; list.sort(SORTS[sort]);
     $("#ana-mu thead").outerHTML = heads();
-    $("#ana-mu tbody").append(...list.map((t) => t.tr));
+    const open = (t) => (t.tr.nextElementSibling?.matches(".more") ? [t.tr, t.tr.nextElementSibling] : [t.tr]); // la fila desplegada va con la suya
+    $("#ana-mu tbody").append(...list.flatMap(open));
     $("#ana-mu").parentElement.scrollTop = 0;
     $(`#ana-mu [data-sort="${sort}"]`).focus({ preventScroll: true });
   });
@@ -138,7 +149,7 @@ export function createAnalysisView(ctx) {
         t.tr = row(t);
         list.push(t); list.sort(SORTS[sort]);
         const body = $("#ana-mu tbody");
-        body.insertBefore(t.tr, body.children[list.indexOf(t)] || null); // cada fila entra ya en su sitio
+        body.insertBefore(t.tr, list[list.indexOf(t) + 1]?.tr || null); // cada fila entra ya en su sitio
       } catch (e) { console.error(`Analysis: ${foes[i].forme}`, e); }
       await yieldUi();
       if (me !== run) return;
@@ -146,6 +157,7 @@ export function createAnalysisView(ctx) {
     if (!foes.length) return message("ana-mu", "No meta data.");
     doneKey = key;
     $("#ana-mu-sum").textContent = `${list.filter((t) => !t.answers.length).length} of ${list.length} with no answer`;
+    if (!$("#view-analysis").hidden) ctx.announce(`Meta matchups ready: ${$("#ana-mu-sum").textContent}`);
   }
 
   function show() {
@@ -162,12 +174,17 @@ export function createAnalysisView(ctx) {
     $("#ana-types").innerHTML = "<thead><tr><th>Attack type</th><th>Weak</th><th>Resist</th></tr></thead><tbody>" + TYPES.map((t) => {
       const hits = ms.map((p) => ({ p, m: effectiveness(ctx.D().typeChart, t, ctx.types(p.forme), p.ability) }));
       const weak = hits.filter((x) => x.m > 1), res = hits.filter((x) => x.m < 1); // inmune cuenta como resistencia
-      return `<tr><th scope="row" class="type type-${t.toLowerCase()}">${t}</th>
+      return `<tr><th scope="row" class="type type-${t.toLowerCase()}">${moreButton(t)}</th>
         <td class="${weak.length > res.length ? "bad" : ""}" title="${names(weak)}">${weak.length}</td>
         <td class="${res.length > weak.length ? "good" : ""}" title="${names(res)}">${res.length}</td></tr>`;
     }).join("") + "</tbody>";
     showMatchups(ms.slice());
   }
+  $("#ana-types").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-more]"); if (!b) return;
+    const line = (td) => esc(td.title.replace(/\n/g, ", ")) || "none", [weak, res] = b.closest("tr").querySelectorAll("td");
+    toggleMore(b, `<p><b>Weak:</b> ${line(weak)}</p><p><b>Resist:</b> ${line(res)}</p>`);
+  });
   $("#ana-teamsel").addEventListener("change", (e) => { ctx.selectTeam(e.target.value); show(); });
   return { show };
 }

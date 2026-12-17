@@ -1,7 +1,8 @@
 // Pestaña de velocidades: tu Pokemon (slider de SP de velocidad) contra las referencias de cada Pokemon
 // (0 SP, 32 SP, 32+ con naturaleza y el set mas usado de Pikalytics, marcado con ★).
 // La formula y los modificadores siguen a getFinalSpeed() de NCP (vendor/ncp-calc/script_res/damage_MASTER.js).
-import { spriteImg } from "./sprites.js?v=a0baa30";
+import { spriteImg } from "./sprites.js?v=ddc349d";
+import { moreButton, settle, toggleMore } from "./ui.js?v=ddc349d";
 
 const MAX_SP = 32;
 const ABILITY_X2 = { Chlorophyll: "sun", "Swift Swim": "rain", "Sand Rush": "sand", "Slush Rush": "snow",
@@ -175,26 +176,28 @@ export function createSpeedView(ctx) {
   function renderTeam() {
     const ms = ctx.members(), cur = srcMember();
     $("#spd-teamsel").innerHTML = ctx.teams().map((t) => `<option value="${esc(t.id)}"${t.id === ctx.team().id ? " selected" : ""}>${esc(t.name)} (${t.members.length})</option>`).join("");
-    $("#spd-team").innerHTML = ms.map((p, i) => `<button class="chip${cur && st.src.i === i ? " on" : ""}" data-i="${i}" title="${esc(p.forme)}">${spriteImg(p.forme, D().baseOf, "spr-s")}<span>${esc(p.forme)}</span></button>`).join("")
+    const html = ms.map((p, i) => `<button class="chip${cur && st.src.i === i ? " on" : ""}" data-i="${i}" aria-pressed="${!!cur && st.src.i === i}" title="${esc(p.forme)}">${spriteImg(p.forme, D().baseOf, "spr-s")}<span>${esc(p.forme)}</span></button>`).join("")
       || '<span class="muted">The active team is empty.</span>';
+    ctx.keepFocus($("#spd-team"), () => { $("#spd-team").innerHTML = html; }, "[data-i]");
   }
   async function renderMe() {
     const box = $("#spd-me");
     if (!st.forme || !D().pokedex[st.forme]) { box.innerHTML = '<p class="muted">Pick a team member or type any Pokémon.</p>'; myAbX2 = null; return; }
+    await settle();
     const abs = await ctx.abilitiesFor(st.forme);
     myAbX2 = abs.find((a) => ABILITY_X2[a]) || null;
     const formes = D().formesOf(st.forme), p = srcMember();
-    box.innerHTML = `
+    const html = `
       <div class="spd-head">${spriteImg(st.forme, D().baseOf, "spr-l")}
         <div><b>${esc(st.forme)}</b> <span class="muted">base ${myBase()}</span>
-          ${formes.length > 1 ? `<div><select id="spd-forme">${formes.map((f) => `<option${f === st.forme ? " selected" : ""}>${esc(f)}</option>`).join("")}</select></div>` : ""}
+          ${formes.length > 1 ? `<div><select id="spd-forme" aria-label="Forme">${formes.map((f) => `<option${f === st.forme ? " selected" : ""}>${esc(f)}</option>`).join("")}</select></div>` : ""}
           ${p ? `<div class="muted">From team: ${esc(p.nature)}, ${+p.sps?.sp || 0} Spe SP</div>` : ""}
         </div>
         <div class="spd-big"><b id="spd-final"></b><small id="spd-raw" class="muted"></small></div>
       </div>
       <div class="spd-slider">
-        <input type="range" id="spd-sp" min="0" max="${MAX_SP}" value="${st.sp}">
-        <input type="number" id="spd-spn" min="0" max="${MAX_SP}" value="${st.sp}"><span class="muted">SP</span>
+        <input type="range" id="spd-sp" aria-label="Speed stat points" min="0" max="${MAX_SP}" value="${st.sp}">
+        <input type="number" id="spd-spn" aria-label="Speed stat points" min="0" max="${MAX_SP}" value="${st.sp}"><span class="muted">SP</span>
       </div>
       <div class="spd-opts">
         <label>Nature <select id="spd-nat">${[11, 10, 9].map((n) => `<option value="${n}"${n === st.nat ? " selected" : ""}>${NAT[n]}</option>`).join("")}</select></label>
@@ -207,25 +210,32 @@ export function createSpeedView(ctx) {
         ${myAbX2 ? `<label title="Doubles Speed (${ABILITY_X2[myAbX2]})"><input type="checkbox" data-m="ab2"${st.ab2 ? " checked" : ""}> ${esc(myAbX2)} ×2</label>` : ""}
       </div>
       <div class="row"><button id="spd-apply">${p ? "Save Spe SP and nature to team" : "Add to team with this Speed"}</button><span id="spd-saved" class="muted"></span></div>`;
+    ctx.keepFocus(box, () => { box.innerHTML = html; }, "#spd-sp");
   }
   function renderTable() {
     const rows = visibleRows().sort((a, b) => (st.tr ? a.base - b.base : b.base - a.base) || a.forme.localeCompare(b.forme));
     const cols = [...(st.tr ? ["0−"] : []), "0", "32", "32+"];
     $("#spd-count").textContent = `${rows.length} rows`;
-    $("#spd-table").innerHTML = `<thead><tr><th></th><th>Pokémon</th><th>Base</th>${cols.map((c) => `<th>${c === "0−" ? "0 −Spe" : c === "32+" ? "32 +Spe" : c + " SP"}</th>`).join("")}<th title="Most used set (Pikalytics)">★ Meta</th></tr></thead><tbody>` +
+    $("#spd-table").innerHTML = `<thead><tr><th><span class="sr">Sprite</span></th><th>Pokémon</th><th>Base</th>${cols.map((c) => `<th>${c === "0−" ? "0 −Spe" : c === "32+" ? "32 +Spe" : c + " SP"}</th>`).join("")}<th title="Most used set (Pikalytics)">★ Meta</th></tr></thead><tbody>` +
       rows.map((r) => {
         const rf = refs(r), cell = (c) => { const x = rf.find((y) => y.col === c); return `<td data-v="${x.v}">${x.v}</td>`; };
         const s = rf.find((x) => x.col === "★"), sc = rf.find((x) => x.col === "★ Scarf");
         const rk = r.names.map((n) => meta.rank.get(n)).find(Boolean);
         return `<tr data-fam="${esc([...r.fam].join("|"))}">
           <td>${spriteImg(r.forme, D().baseOf, "spr-s")}</td>
-          <td><span class="nm">${esc(r.forme)}</span>${r.names.length > 1 ? ` <span class="muted" title="${esc(r.names.join(", "))}">+${r.names.length - 1}</span>` : ""}${rk ? ` <span class="rk-n" title="Pikalytics usage rank">#${rk}</span>` : ""}</td>
+          <th scope="row">${s || r.names.length > 1 ? moreButton(`<span class="nm">${esc(r.forme)}</span>`) : `<span class="nm">${esc(r.forme)}</span>`}${r.names.length > 1 ? ` <span class="muted" title="${esc(r.names.join(", "))}">+${r.names.length - 1}</span>` : ""}${rk ? ` <span class="rk-n" title="Pikalytics usage rank">#${rk}</span>` : ""}</th>
           <td class="muted">${r.base}</td>${cols.map(cell).join("")}
           ${s ? `<td data-v="${s.v}" class="star" title="${esc(s.star.desc)}">★ ${s.v}${sc ? `<small data-v="${sc.v}" title="Choice Scarf ${sc.star.scarf}%"> Scarf ${sc.v}</small>` : ""}</td>` : "<td></td>"}
         </tr>`;
       }).join("") + "</tbody>";
     colorTable();
   }
+  $("#spd-table").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-more]"); if (!b) return;
+    const name = b.textContent, r = allRows().find((x) => x.forme === name), s = starOf(r);
+    toggleMore(b, [r.names.length > 1 && `Same Speed: ${esc(r.names.join(", "))}`, s && `★ ${esc(s.desc)}`, s?.scarf >= SCARF_MIN && `Choice Scarf usage: ${s.scarf}%`]
+      .filter(Boolean).map((x) => `<p>${x}</p>`).join(""));
+  });
   function colorTable() {
     const me = st.forme ? mine() : null;
     const myFam = st.forme ? D().baseOf[st.forme] || st.forme : null;
@@ -264,12 +274,14 @@ export function createSpeedView(ctx) {
       <div class="dl">You move first · spare SP</div>
       <ul class="near">${behind.slice(0, 8).map((x) => { const s = spare(x.v); return li(x, s ? `${st.tr ? "+" : "−"}${s} SP ok` : "exact"); }).join("") || '<li class="muted">Nobody.</li>'}</ul>`;
     colorTable();
+    if (!$("#view-speed").hidden) ctx.announce(`Speed ${me}. You move first against ${behind.length} of ${all.length} benchmarks. ${visibleRows().length} rows.`);
   }
   async function renderAll() {
     await loadMeta();
     if (!st.forme) { const p = ctx.members()[0]; if (p) loadMember(0); }
     $("#spd-scope").value = st.scope; $("#spd-q").value = st.q;
     $("#spd-tr").checked = st.tr;
+    $("#spd-cb").checked = !!st.cb; $("#spd-main").classList.toggle("cb", !!st.cb);
     for (const el of document.querySelectorAll("#spd-opp [data-o]")) {
       const k = el.dataset.o; if (el.type === "checkbox") el.checked = !!st.opp[k]; else el.value = String(st.opp[k] || 0);
     }
@@ -312,7 +324,7 @@ export function createSpeedView(ctx) {
     if (e.target.id !== "spd-apply") return;
     let p = srcMember();
     if (!p) {
-      if (ctx.members().length >= 6) { $("#spd-saved").textContent = "The team is full."; return; }
+      if (ctx.members().length >= 6) { $("#spd-saved").textContent = "The team is full."; ctx.announce("The team is full."); return; }
       p = await ctx.newSet(st.forme);
       ctx.members().push(p);
       st.src = { team: ctx.team().id, i: ctx.members().length - 1 };
@@ -321,7 +333,7 @@ export function createSpeedView(ctx) {
     p.sps = { ...p.sps, sp: st.sp };
     p.nature = natureFor(p.nature, st.nat, p.forme);
     ctx.onTeamChange();
-    renderMe().then(() => { renderOutputs(); $("#spd-saved").textContent = `Saved (${p.nature}, ${st.sp} Spe SP).`; });
+    renderMe().then(() => { renderOutputs(); $("#spd-saved").textContent = `Saved (${p.nature}, ${st.sp} Spe SP).`; ctx.announce($("#spd-saved").textContent); });
   });
   $("#spd-opp").addEventListener("change", (e) => {
     const t = e.target, k = t.dataset.o; if (!k) return;
@@ -329,6 +341,7 @@ export function createSpeedView(ctx) {
     save(); renderTable(); renderOutputs();
   });
   $("#spd-tr").addEventListener("change", (e) => { st.tr = e.target.checked; save(); renderTable(); renderOutputs(); });
+  $("#spd-cb").addEventListener("change", (e) => { st.cb = e.target.checked; save(); $("#spd-main").classList.toggle("cb", st.cb); });
   $("#spd-scope").addEventListener("change", (e) => { st.scope = e.target.value; save(); renderTable(); renderOutputs(); });
   $("#spd-q").addEventListener("input", (e) => { st.q = e.target.value; save(); renderTable(); renderOutputs(); });
 

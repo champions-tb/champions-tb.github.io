@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://play.pokemonshowdown.com; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
-<meta name="ctb-version" content="a0baa30">
+<meta name="ctb-version" content="ddc349d">
 <link rel="icon" href="data:,">
 <title>Champions Team Builder</title>
-<link rel="stylesheet" href="web/style.css?v=a0baa30">
+<link rel="stylesheet" href="web/style.css?v=ddc349d">
 </head>
 <body>
+<div id="live" class="sr" role="status"></div>
 <header>
   <h1>Champions Team Builder</h1>
   <nav id="tabs"><button data-tab="builder">Builder</button><button data-tab="calc">Calculator</button><button data-tab="speed">Speed</button><button data-tab="analysis">Analysis</button></nav>
@@ -22,13 +23,14 @@
 <main id="view-builder">
   <section id="meta-panel">
     <h2>Meta</h2>
-    <input id="search" type="search" placeholder="Filter ranking…" autocomplete="off">
+    <a class="skip" href="#team-panel">Skip to team</a>
+    <input id="search" type="search" placeholder="Filter ranking…" aria-label="Filter ranking" autocomplete="off">
     <div id="ranking"></div>
   </section>
 
-  <section id="team-panel">
+  <section id="team-panel" tabindex="-1" aria-label="Team">
     <div class="teambar">
-      <select id="teamsel" title="Team"></select>
+      <select id="teamsel" title="Team" aria-label="Team"></select>
       <button id="t-new">New</button>
       <button id="t-rename">Rename</button>
       <button id="t-dup">Duplicate</button>
@@ -38,7 +40,7 @@
       <button id="export">Export</button>
     </div>
     <div id="pastebox" hidden>
-      <textarea id="paste" placeholder="Showdown-style team text"></textarea>
+      <textarea id="paste" placeholder="Showdown-style team text" aria-label="Showdown-style team text"></textarea>
       <div class="row"><button id="paste-ok" hidden>Import as new team</button><button id="paste-close">Close</button></div>
     </div>
     <div id="team"></div>
@@ -46,7 +48,7 @@
   </section>
 
   <section id="detail-panel">
-    <div class="dhead"><h2>Details</h2><button id="detail-close" title="Close details" aria-label="Close details" hidden>×</button></div>
+    <div class="dhead"><h2 id="detail-title" tabindex="-1">Details</h2><button id="detail-close" title="Close details" aria-label="Close details" hidden>×</button></div>
     <div id="detail" class="muted">Pick a Pokémon from the list or the team.</div>
   </section>
 </main>
@@ -58,7 +60,7 @@
     </div>
     <div class="calc-sides">
       <div id="calc-a" class="cside">
-        <div class="row"><select data-load></select></div>
+        <div class="row"><select data-load aria-label="Load left Pokémon"></select></div>
         <div class="cardbox"></div>
         <div id="res-a" class="results"></div>
       </div>
@@ -70,10 +72,10 @@
         <div class="fl">Terrain</div>
         <div id="terrain" class="seg" role="radiogroup" aria-label="Terrain"></div>
         <label class="fl" title="Any Pokémon on the field with Fairy Aura (even one not shown here) boosts every Fairy-type move by 1.33×"><input type="checkbox" id="fairy-aura"> Fairy Aura on the field</label>
-        <table class="sideflags"><thead><tr><th>Left</th><th></th><th>Right</th></tr></thead><tbody id="sideflags"></tbody></table>
+        <table class="sideflags"><thead><tr><th>Left</th><th><span class="sr">Condition</span></th><th>Right</th></tr></thead><tbody id="sideflags"></tbody></table>
       </div>
       <div id="calc-b" class="cside">
-        <div class="row"><select data-load></select></div>
+        <div class="row"><select data-load aria-label="Load right Pokémon"></select></div>
         <div class="cardbox"></div>
         <div id="res-b" class="results"></div>
       </div>
@@ -86,10 +88,10 @@
     <h2>Your Pokémon</h2>
     <div class="row"><label class="inl">Team <select id="spd-teamsel"></select></label></div>
     <div id="spd-team" class="spd-team"></div>
-    <div class="row"><input id="spd-pick" data-pick list="dl-species" placeholder="…or type any Pokémon" autocomplete="off"></div>
-    <div id="spd-me"></div>
+    <div class="row"><input id="spd-pick" data-pick list="dl-species" placeholder="…or type any Pokémon" aria-label="Type any Pokémon" autocomplete="off"></div>
+    <div id="spd-me" role="group" aria-label="Your Pokémon"></div>
     <h2>Opponents</h2>
-    <div id="spd-opp" class="flags">
+    <div id="spd-opp" class="flags" role="group" aria-label="Opponents">
       <label><input type="checkbox" data-o="tailwind"> Tailwind</label>
       <label><input type="checkbox" data-o="para"> Paralyzed</label>
       <label>Stage <select data-o="stage"><option value="6">+6</option><option value="5">+5</option><option value="4">+4</option><option value="3">+3</option><option value="2">+2</option><option value="1">+1</option><option value="0" selected>--</option><option value="-1">-1</option><option value="-2">-2</option><option value="-3">-3</option><option value="-4">-4</option><option value="-5">-5</option><option value="-6">-6</option></select></label>
@@ -107,14 +109,16 @@
   <section id="spd-main">
     <div class="calcbar">
       <h2>Speed tiers</h2>
-      <select id="spd-scope"><option value="meta">Meta (Pikalytics ranking)</option><option value="all">All Champions Pokémon</option></select>
-      <input id="spd-q" type="search" placeholder="Filter…" autocomplete="off">
+      <select id="spd-scope" aria-label="Pokémon shown"><option value="meta">Meta (Pikalytics ranking)</option><option value="all">All Champions Pokémon</option></select>
+      <input id="spd-q" type="search" placeholder="Filter…" aria-label="Filter speed tiers" autocomplete="off">
       <span id="spd-count" class="muted"></span>
       <span class="legend"><i class="ahead"></i>moves before you <i class="tie"></i>tie <i class="behind"></i>you move first</span>
+      <label title="Adds ▲ = ▼ signs and uses orange and blue instead of red and green"><input type="checkbox" id="spd-cb"> Colorblind mode</label>
     </div>
-    <div class="spd-wrap"><table id="spd-table"></table></div>
+    <a class="skip" href="#spd-near-panel">Skip to benchmarks</a>
+    <div class="spd-wrap" tabindex="0" role="region" aria-label="Speed tiers table"><table id="spd-table"></table></div>
   </section>
-  <section id="spd-near-panel">
+  <section id="spd-near-panel" tabindex="-1" aria-label="Benchmarks">
     <h2>Benchmarks</h2>
     <div id="spd-near"></div>
   </section>
@@ -126,7 +130,7 @@
       <label>Team <select id="ana-teamsel"></select></label>
     </div>
     <table id="ana-types"></table>
-    <p class="muted">Pokémon on the team weak to / resisting each attack type. Immunities count as resists. Abilities are included, items are not. Hover a number to see which Pokémon.</p>
+    <p class="muted">Pokémon on the team weak to / resisting each attack type. Immunities count as resists. Abilities are included, items are not. Hover a number or click a type to see which Pokémon.</p>
   </section>
   <section>
     <div class="calcbar">
@@ -134,12 +138,12 @@
       <span id="ana-mu-sum" class="muted"></span>
     </div>
     <div class="ana-wrap"><table id="ana-mu"></table></div>
-    <p class="muted"><b>Your answers</b>: yours that KO it (OHKO or 2HKO) before it KOs them: in fewer hits, or in the same number if they are faster. <b>OHKOs / 2HKOs</b>: which of yours it does that to. Hover a sprite to see why, click a header to sort.<br>1v1 against its most used set, full HP, 50%+ chance to KO, spread damage for spread moves. Move priority, Focus Sash and Sturdy are not considered.</p>
+    <p class="muted"><b>Your answers</b>: yours that KO it (OHKO or 2HKO) before it KOs them: in fewer hits, or in the same number if they are faster. <b>OHKOs / 2HKOs</b>: which of yours it does that to. Hover a sprite or click a Pokémon to see why, click a header to sort.<br>1v1 against its most used set, full HP, 50%+ chance to KO, spread damage for spread moves. Move priority, Focus Sash and Sturdy are not considered.</p>
   </section>
 </main>
 <datalist id="dl-species"></datalist>
 <datalist id="dl-items"></datalist>
 <datalist id="dl-abilities"></datalist>
-<script type="module" src="web/app.js?v=a0baa30"></script>
+<script type="module" src="web/app.js?v=ddc349d"></script>
 </body>
 </html>

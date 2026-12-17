@@ -1,7 +1,8 @@
-import { createCalc } from "./calc.js?v=a0baa30";
-import { createSpeedView } from "./speed.js?v=a0baa30";
-import { createAnalysisView } from "./analysis.js?v=a0baa30";
-import { spriteImg } from "./sprites.js?v=a0baa30";
+import { createCalc } from "./calc.js?v=ddc349d";
+import { createSpeedView } from "./speed.js?v=ddc349d";
+import { createAnalysisView } from "./analysis.js?v=ddc349d";
+import { spriteImg } from "./sprites.js?v=ddc349d";
+import { announce, keepFocus, settle } from "./ui.js?v=ddc349d";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -13,7 +14,7 @@ const SIDE_FLAGS = [["helpingHand", "Helping Hand", "Helping Hand boosts this si
   ["auroraVeil", "Aurora Veil", ""], ["friendGuard", "Friend Guard", "An ally with Friend Guard protects this side"],
   ["tailwind", "Tailwind", "Doubles this side's Speed (affects Gyro Ball, Electro Ball, Wind Rider…)"],
   ["singleTarget", "Single target", "This side's spread moves (Heat Wave, Earthquake…) hit only one target: no 0.75× spread penalty"]];
-const spr = (forme, cls) => (D?.pokedex[forme] ? spriteImg(forme, D.baseOf, cls) : "");
+const spr = (forme, cls, alt) => (D?.pokedex[forme] ? spriteImg(forme, D.baseOf, cls, alt) : "");
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -145,27 +146,27 @@ async function cardHtml(p, key, { removable = false, extra = "" } = {}) {
   const formes = D.formesOf(p.forme);
   const abs = await abilitiesFor(p.forme);
   if (p.ability && !abs.includes(p.ability)) abs.unshift(p.ability);
-  const mv = (j) => `<input data-f="move${j}" list="dl-mv-${key}" value="${esc(p.moves[j])}" placeholder="Move ${j + 1}">`;
-  return `<div class="card" data-k="${key}">
-    <div class="chead">${spr(p.forme, "spr-c")}<div>
+  const mv = (j) => `<input data-f="move${j}" list="dl-mv-${key}" value="${esc(p.moves[j])}" placeholder="Move ${j + 1}" aria-label="Move ${j + 1}">`;
+  return `<div class="card ty-${(types(p.forme)[0] || "").toLowerCase()}" data-k="${key}" role="group" aria-label="${esc(p.forme)}">
+    <div class="chead">${removable ? `<button class="sprbtn" data-details title="Details" aria-label="Details for ${esc(p.forme)}">${spr(p.forme, "spr-c")}</button>` : spr(p.forme, "spr-c")}<div>
     <div class="r r1">
-      <input class="name" data-f="species" list="dl-species" value="${esc(D.baseOf[p.forme] || p.forme)}" title="Pokémon">
-      ${formes.length > 1 ? `<select data-f="forme" title="Forme">${formes.map((f) => `<option value="${esc(f)}"${f === p.forme ? " selected" : ""}>${esc(formeLabel(f))}</option>`).join("")}</select>` : "<span></span>"}
-      <select data-f="nature" title="Nature">${natureOptions(p.nature)}</select>
-      ${removable ? `<button data-rm title="Remove">×</button>` : "<span></span>"}
+      <input class="name" data-f="species" list="dl-species" value="${esc(D.baseOf[p.forme] || p.forme)}" title="Pokémon" aria-label="Pokémon">
+      ${formes.length > 1 ? `<select data-f="forme" title="Forme" aria-label="Forme">${formes.map((f) => `<option value="${esc(f)}"${f === p.forme ? " selected" : ""}>${esc(formeLabel(f))}</option>`).join("")}</select>` : "<span></span>"}
+      <select data-f="nature" title="Nature" aria-label="Nature">${natureOptions(p.nature)}</select>
+      ${removable ? `<button data-rm title="Remove" aria-label="Remove ${esc(p.forme)}">×</button>` : "<span></span>"}
     </div>
     <div class="types">${types(p.forme).map((t) => `<span class="t">${t}</span>`).join("")}</div>
     </div></div>
     <div class="r lbl"><span>Ability</span><span>Item</span></div>
     <div class="r">
-      <select data-f="ability" title="Ability">${abs.map((a) => `<option${a === p.ability ? " selected" : ""}>${esc(a)}</option>`).join("")}</select>
-      <input data-f="item" list="dl-items" value="${esc(p.item || NO_ITEM)}" placeholder="Item">
+      <select data-f="ability" title="Ability" aria-label="Ability">${abs.map((a) => `<option${a === p.ability ? " selected" : ""}>${esc(a)}</option>`).join("")}</select>
+      <input data-f="item" list="dl-items" value="${esc(p.item || NO_ITEM)}" placeholder="Item" aria-label="Item">
     </div>
     <div class="r lbl"><span>Moves</span></div>
     <div class="r">${mv(0)}${mv(1)}</div>
     <div class="r">${mv(2)}${mv(3)}</div>
     <datalist id="dl-mv-${key}">${moveList}</datalist>
-    <div class="stats">${STATS.map(([k, l]) => `<div><label data-l="${k}">${l}</label><input type="number" min="0" max="${MAX_SP}" data-sp="${k}" value="${p.sps?.[k] || 0}"><b data-tot="${k}"></b></div>`).join("")}</div>
+    <div class="stats">${STATS.map(([k, l]) => `<div><label data-l="${k}" for="sp-${key}-${k}">${l}</label><input id="sp-${key}-${k}" aria-label="${l} stat points" type="number" min="0" max="${MAX_SP}" data-sp="${k}" value="${p.sps?.[k] || 0}"><b data-tot="${k}"></b></div>`).join("")}</div>
     <div class="foot"><span class="muted" data-sptotal></span><span class="muted">Level 50</span></div>
     ${extra}
   </div>`;
@@ -266,17 +267,17 @@ function renderRanking() {
   const rows = index.ranking.filter((p) => !q || p.name.toLowerCase().includes(q));
   $("#ranking").innerHTML = !rows.length ? '<span class="muted">No matches</span>' : '<div class="rk-head"><span>#</span><span>Usage</span></div>' + rows.map((p) => `
     <div class="rk" data-n="${esc(p.name)}">
-      <span class="pos">${p.rank ?? ""}</span>${spr(pikaToNcp(p.name), "spr-xs")}<span class="n"><span>${esc(p.name)}</span><span class="tl">${(p.types || []).map((t) => `<span class="t">${esc(t)}</span>`).join("")}</span></span>
-      <span class="u">${p.usage ?? ""}%</span><button data-add="${esc(p.name)}" title="Add to team">+</button>
+      <span class="pos">${p.rank ?? ""}</span>${spr(pikaToNcp(p.name), "spr-xs")}<button class="n" data-open title="Details"><span>${esc(p.name)}</span><span class="tl">${(p.types || []).map((t) => `<span class="t">${esc(t)}</span>`).join(" ")}</span></button>
+      <span class="u">${p.usage ?? ""}%</span><button data-add="${esc(p.name)}" title="Add to team" aria-label="Add ${esc(p.name)} to team">+</button>
     </div>`).join("");
 }
 $("#ranking").addEventListener("click", (e) => {
   const add = e.target.closest("[data-add]");
   if (add) { const f = pikaToNcp(add.dataset.add); return f ? addForme(f) : alert(`The calculator doesn't know "${add.dataset.add}".`); }
   const row = e.target.closest(".rk");
-  if (row) showDetail(pikaToNcp(row.dataset.n) || row.dataset.n, row.dataset.n);
+  if (row) openDetail(e, `#ranking .rk[data-n="${CSS.escape(row.dataset.n)}"] [data-open]`, pikaToNcp(row.dataset.n) || row.dataset.n, row.dataset.n);
 });
-$("#search").addEventListener("input", renderRanking);
+$("#search").addEventListener("input", () => { renderRanking(); announce(`${$("#ranking").querySelectorAll(".rk").length} Pokémon`); });
 
 // ---------- detalle ----------
 function bars(list, key = "ingame") {
@@ -286,6 +287,14 @@ function bars(list, key = "ingame") {
   }).join("");
 }
 const DETAIL_EMPTY = $("#detail").innerHTML;
+let detailFrom = null; // selector del control que abrio Details: al cerrarlo, el foco vuelve ahi
+/** Abre Details. Con teclado (e.detail === 0) el foco pasa al panel, que esta lejos en el orden de tabulacion. */
+async function openDetail(e, from, forme, pikaName) {
+  if (from) detailFrom = from;
+  const keyboard = e.detail === 0;
+  await showDetail(forme, pikaName);
+  if (keyboard) $("#detail-title").focus(); else announce(`Details: ${forme}`);
+}
 async function showDetail(forme, pikaName) {
   const box = $("#detail");
   box.classList.remove("muted");
@@ -302,18 +311,20 @@ async function showDetail(forme, pikaName) {
       <div class="dl">Items</div>${bars(d.items)}
       <div class="dl">Abilities</div>${bars(d.abilities)}
       <div class="dl">Spreads</div>${(d.spreads || []).slice(0, 6).map((s) => `<div class="bar"><span style="width:auto">${Object.entries(s.spread).filter(([, v]) => v).map(([k, v]) => `${v} ${k.toUpperCase()}`).join(" / ")}</span><span>${s.usage}%</span></div>`).join("")}
-      <div class="dl">Teammates</div><div class="chips">${(d.teammates || []).slice(0, 12).map((t) => `<span data-tm="${esc(t.name)}">${esc(t.name)} ${Math.round(t.usage)}%</span>`).join("")}</div>`;
+      <div class="dl">Teammates</div><div class="chips">${(d.teammates || []).slice(0, 12).map((t) => `<button data-tm="${esc(t.name)}">${esc(t.name)} ${Math.round(t.usage)}%</button>`).join("")}</div>`;
   } else html += `<p class="muted">No Pikalytics details downloaded for this Pokémon.</p>`;
   if (known) html += `<div class="row"><button data-addf="${esc(forme)}">Add to team</button></div>`;
   box.innerHTML = html;
   $("#detail-close").hidden = false;
 }
+$("#detail-panel").addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#detail-close").hidden) $("#detail-close").click(); });
 $("#detail-close").addEventListener("click", () => {
   $("#detail").innerHTML = DETAIL_EMPTY; $("#detail").classList.add("muted"); $("#detail-close").hidden = true;
+  ((detailFrom && $(detailFrom)) || $("#search")).focus({ preventScroll: true });
 });
 $("#detail").addEventListener("click", async (e) => {
   const a = e.target.closest("[data-addf]"); if (a) return addForme(a.dataset.addf);
-  const t = e.target.closest("[data-tm]"); if (t) showDetail(pikaToNcp(t.dataset.tm) || t.dataset.tm, t.dataset.tm);
+  const t = e.target.closest("[data-tm]"); if (t) openDetail(e, null, pikaToNcp(t.dataset.tm) || t.dataset.tm, t.dataset.tm);
 });
 
 // ---------- equipo ----------
@@ -322,28 +333,37 @@ async function addForme(forme) {
   if (members().length >= TEAM_SIZE) return alert("The team already has 6 Pokémon.");
   members().push(await defaultSet(forme));
   save(); renderTeam();
+  announce(`${members().at(-1).forme} added to team (${members().length} of ${TEAM_SIZE})`);
 }
 async function renderTeam() {
   const ms = members();
+  await settle();
   const html = await Promise.all(ms.map((p, i) => cardHtml(p, "t" + i, { removable: true })));
   if (ms.length < TEAM_SIZE) html.push(`<div class="card slot"><input class="name" data-pick list="dl-species" placeholder="Pokémon ${ms.length + 1}" autocomplete="off" aria-label="Pokémon ${ms.length + 1}"></div>`);
-  $("#team").innerHTML = html.join("");
+  keepFocus($("#team"), () => { $("#team").innerHTML = html.join(""); });
   $("#team").querySelectorAll(".card[data-k]").forEach((el) => refreshCard(el, ms[+el.dataset.k.slice(1)]));
   renderTeamSelect();
   renderLoadSelects();
 }
 async function rerenderTeamCard(i) {
+  await settle();
   const tmp = document.createElement("div");
   tmp.innerHTML = await cardHtml(members()[i], "t" + i, { removable: true });
-  $(`#team .card[data-k="t${i}"]`).replaceWith(tmp.firstElementChild);
+  keepFocus($("#team"), () => $(`#team .card[data-k="t${i}"]`).replaceWith(tmp.firstElementChild));
   refreshCard($(`#team .card[data-k="t${i}"]`), members()[i]);
   renderLoadSelects();
 }
-$("#team").addEventListener("click", (e) => {
+$("#team").addEventListener("click", async (e) => {
   const card = e.target.closest(".card[data-k]"); if (!card) return;
   const i = +card.dataset.k.slice(1);
-  if (e.target.closest("[data-rm]")) { members().splice(i, 1); save(); renderTeam(); return; }
-  if (!e.target.closest("input,select,button")) showDetail(members()[i].forme);
+  if (e.target.closest("[data-rm]")) {
+    const [gone] = members().splice(i, 1); save();
+    await renderTeam();
+    // el foco pasa al siguiente Pokemon (no a su boton de quitar, para no borrarlo sin querer) o al hueco libre
+    ($(`#team .card[data-k="t${i}"] [data-details]`) || $("#team .slot input")).focus({ preventScroll: true });
+    return announce(`${gone.forme} removed from team`);
+  }
+  if (e.target.closest("[data-details]") || !e.target.closest("input,select,button,label")) openDetail(e, `#team .card[data-k="t${i}"] [data-details]`, members()[i].forme);
 });
 $("#team").addEventListener("input", (e) => {
   if (!e.target.dataset.sp) return;
@@ -429,13 +449,19 @@ $("#t-import").addEventListener("click", () => {
   $("#pastebox").hidden = false; $("#paste-ok").hidden = false;
   $("#paste").value = ""; $("#paste").focus();
 });
-$("#paste-close").addEventListener("click", () => { $("#pastebox").hidden = true; });
+function closePaste() { // el foco vuelve al boton que lo abrio
+  $("#pastebox").hidden = true;
+  $($("#paste-ok").hidden ? "#export" : "#t-import").focus();
+}
+$("#paste-close").addEventListener("click", closePaste);
+$("#pastebox").addEventListener("keydown", (e) => { if (e.key === "Escape") closePaste(); });
 $("#paste-ok").addEventListener("click", async () => {
   const { members: ms, errors } = await importText($("#paste").value);
   if (!ms.length) return alert("Nothing to import." + (errors.length ? ` Unknown: ${errors.join(", ")}` : ""));
   const t = { id: uid(), name: prompt("Team name:", `Imported ${state.teams.length + 1}`) || `Imported ${state.teams.length + 1}`, members: ms };
   state.teams.push(t); state.active = t.id; save();
-  $("#pastebox").hidden = true; renderTeam();
+  closePaste(); renderTeam();
+  announce(`Imported ${ms.length} Pokémon as ${t.name}`);
   if (errors.length) alert(`Skipped unknown Pokémon: ${errors.join(", ")}`);
 });
 
@@ -461,13 +487,13 @@ function renderField() {
 }
 function calcExtra(side) {
   const p = cs[side];
-  const boosts = ["at", "df", "sa", "sd", "sp"].map((k) => `<label>${SL[k]}<select data-boost="${k}">${[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6]
+  const boosts = ["at", "df", "sa", "sd", "sp"].map((k) => `<label>${SL[k]}<select data-boost="${k}" aria-label="${SL[k]} stage">${[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6]
     .map((n) => `<option value="${n}"${n === (+p.boosts?.[k] || 0) ? " selected" : ""}>${n > 0 ? "+" + n : n === 0 ? "--" : n}</option>`).join("")}</select></label>`).join("");
   return `<div class="cx">
     <div class="boosts">${boosts}</div>
     <div class="r">
       <label class="inl">HP <input type="number" min="0" max="100" data-x="hpPercent" value="${p.hpPercent ?? 100}"> %</label>
-      <select data-x="status">${STATUSES.map((s) => `<option${s === (p.status || "Healthy") ? " selected" : ""}>${s}</option>`).join("")}</select>
+      <select data-x="status" aria-label="Status">${STATUSES.map((s) => `<option${s === (p.status || "Healthy") ? " selected" : ""}>${s}</option>`).join("")}</select>
     </div>
     <label class="inl" data-lr title="Last Respects: 50 base power, +50 for each fainted ally">Last Respects <select data-x="fainted">${[0, 1, 2, 3]
       .map((n) => `<option value="${n}"${n === (+p.fainted || 0) ? " selected" : ""}>${n} fainted ${n === 1 ? "ally" : "allies"} (${50 * (n + 1)} BP)</option>`).join("")}</select></label>
@@ -482,7 +508,9 @@ async function renderCalcCard(side) {
       <div>…or load one from your team or the meta.</div></div></div>`;
     renderResults(); return;
   }
-  box.innerHTML = await cardHtml(cs[side], side, { extra: calcExtra(side) });
+  await settle();
+  const html = await cardHtml(cs[side], side, { extra: calcExtra(side) });
+  keepFocus(box, () => { box.innerHTML = html; });
   refreshCard(box.firstElementChild, cs[side]);
 }
 function renderLoadSelects() {
@@ -535,6 +563,7 @@ for (const side of ["a", "b"]) {
     else if (members().length < TEAM_SIZE) members().push(clean(p));
     else return alert("The team is full.");
     save(); renderTeam();
+    announce(`Saved to ${team().name}`);
     btn.textContent = `Saved to ${team().name} ✓`; setTimeout(() => { btn.textContent = "Save set to team"; }, 1500); // el equipo esta en otra pestaña
   });
 }
@@ -544,8 +573,8 @@ $("#calc-swap").addEventListener("click", async () => {
   save(); renderSideFlags(); await Promise.all([renderCalcCard("a"), renderCalcCard("b")]); scheduleCalc();
 });
 function renderSideFlags() {
-  const cb = (side, k) => `<td><input type="checkbox" data-side="${side}" data-flag="${k}"${cs.field[side][k] ? " checked" : ""}></td>`;
-  $("#sideflags").innerHTML = SIDE_FLAGS.map(([k, l, title]) => `<tr${title ? ` title="${esc(title)}"` : ""}>${cb("a", k)}<th>${l}</th>${cb("b", k)}</tr>`).join("");
+  const cb = (side, k, l, title) => `<td><input type="checkbox"${title ? ` title="${esc(title)}"` : ""} aria-label="${l}, ${side === "a" ? "left" : "right"} side" data-side="${side}" data-flag="${k}"${cs.field[side][k] ? " checked" : ""}></td>`;
+  $("#sideflags").innerHTML = SIDE_FLAGS.map(([k, l, title]) => `<tr${title ? ` title="${esc(title)}"` : ""}>${cb("a", k, l, title)}<th scope="row">${l}</th>${cb("b", k, l, title)}</tr>`).join("");
 }
 $("#sideflags").addEventListener("change", (e) => {
   const t = e.target; if (!t.dataset.flag) return;
@@ -577,15 +606,17 @@ function renderResults() {
     const box = $(`#res-${side}`);
     const other = side === "a" ? cs.b : cs.a;
     if (!cs[side] || !other || !last || last.error) { box.innerHTML = ""; continue; }
-    box.innerHTML = `<div class="muted">${esc(cs[side].forme)} attacking ${esc(other.forme)}</div>` + last[side].map((r, i) => r
-      ? `<button class="mvres${cs.sel.side === side && cs.sel.i === i ? " on" : ""}" data-side="${side}" data-i="${i}"><span>${esc(r.move)}</span><span>${esc(pct(r.damageText))}</span><small>${esc(r.koChanceText.replace(/ after .*/, ""))}</small></button>`
+    const html = `<div class="muted">${esc(cs[side].forme)} attacking ${esc(other.forme)}</div>` + last[side].map((r, i) => r
+      ? `<button class="mvres${cs.sel.side === side && cs.sel.i === i ? " on" : ""}" data-side="${side}" data-i="${i}" aria-pressed="${cs.sel.side === side && cs.sel.i === i}"><span>${esc(r.move)}</span><span>${esc(pct(r.damageText))}</span><small>${esc(r.koChanceText.replace(/ after .*/, ""))}</small></button>`
       : `<button class="mvres" disabled><span class="muted">—</span></button>`).join("");
+    keepFocus(box, () => { box.innerHTML = html; }, ".mvres[data-i]");
   }
   const out = $("#calcout");
   if (last?.error) { out.textContent = "Error: " + last.error; return; }
   let r = last?.[cs.sel.side]?.[cs.sel.i];
   if (!r && last) { r = last.a?.find(Boolean) || last.b?.find(Boolean); }
   out.innerHTML = r ? `<b>${esc(r.text)}</b><div class="muted">Possible damage amounts: (${r.rolls.join(", ")})</div>` : '<span class="muted">Load two Pokémon to see damage.</span>';
+  if (r && !$("#view-calc").hidden) announce(`${r.move}: ${pct(r.damageText)}, ${r.koChanceText}`);
 }
 for (const side of ["a", "b"]) $(`#res-${side}`).addEventListener("click", (e) => {
   const b = e.target.closest(".mvres[data-i]"); if (!b) return;
@@ -597,6 +628,7 @@ function showTab(name) {
   if (!["builder", "calc", "speed", "analysis"].includes(name)) name = "builder";
   for (const b of document.querySelectorAll("#tabs [data-tab]")) {
     b.classList.toggle("on", b.dataset.tab === name);
+    if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     $(`#view-${b.dataset.tab}`).hidden = b.dataset.tab !== name;
   }
   store("ctb-tab", name);
@@ -613,7 +645,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=a0baa30").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=ddc349d").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set([NO_ITEM, ...D.items]); sets.abilities = new Set(D.abilities);
@@ -627,9 +659,9 @@ async function init() {
   renderRanking();
   await renderTeam();
   speed = createSpeedView({ $, esc, load, store, D: () => D, index: () => index, team, members, teams: () => state.teams,
-    newSet: (f) => defaultSet(f), selectTeam: (id) => { state.active = id; save(); renderTeam(); }, fetchPika, pikaToNcp, resolveSpecies, abilitiesFor,
+    newSet: (f) => defaultSet(f), selectTeam: (id) => { state.active = id; save(); renderTeam(); }, fetchPika, pikaToNcp, resolveSpecies, abilitiesFor, announce, keepFocus,
     formeDefaults: (f) => calc.formeDefaults(f), onTeamChange: () => { save(); renderTeam(); } });
-  analysis = createAnalysisView({ $, esc, D: () => D, team, members, teams: () => state.teams, types, spr,
+  analysis = createAnalysisView({ $, esc, D: () => D, team, members, teams: () => state.teams, types, spr, announce,
     index: () => index, pikaToNcp, newSet: (f) => defaultSet(f, { metaOnly: true }), calc: () => calc, autoWeather: AUTO_WEATHER, autoTerrain: AUTO_TERRAIN,
     selectTeam: (id) => { state.active = id; save(); renderTeam(); } });
   showTab(load("ctb-tab", "builder"));

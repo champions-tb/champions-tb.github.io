@@ -10,13 +10,13 @@ export function createCalc(src = "vendor/ncp-calc/index.html") {
     const fr = document.createElement("iframe");
     fr.style.cssText = "position:absolute;width:1200px;height:800px;left:-9999px;top:0;visibility:hidden";
     fr.src = src;
-    fr.onerror = () => reject(new Error("No se pudo cargar la calculadora"));
+    fr.onerror = () => reject(new Error("Could not load the calculator"));
     fr.onload = () => {
       const w = fr.contentWindow;
       const t0 = Date.now();
       const wait = () => {
         if (w.$ && w.gen === 10 && w.pokedex && w.$("#p1 .set-selector").length) return setTimeout(() => resolve(api(w)), 300);
-        if (Date.now() - t0 > 20000) return reject(new Error("La calculadora no arranco en formato Champions"));
+        if (Date.now() - t0 > 20000) return reject(new Error("The calculator did not start in Champions format"));
         setTimeout(wait, 100);
       };
       wait();
