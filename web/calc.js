@@ -80,6 +80,8 @@ function api(w) {
     for (let i = 0; i < 4; i++) {
       const mv = (p.moves || [])[i];
       slots.eq(i).val(okMove(mv)).trigger("change");
+      // Al elegir el movimiento NCP pone este contador a 0: se rellena despues.
+      if (mv === "Last Respects") slots.eq(i).siblings(".move-linearAddedBP").val(String(p.fainted || 0));
     }
     const crits = root.find(".move-crit");
     for (let i = 0; i < 4; i++) crits.eq(i).prop("checked", !!(p.crit || [])[i]);
@@ -166,6 +168,8 @@ function api(w) {
       baseOf,
       formesOf,
       megaStone,
+      /** Sets por defecto que trae NCP para Champions: {especie: {nombre del set: {sps, nature, ability?, item, moves}}} */
+      sets: JSON.parse(JSON.stringify(w.SETDEX_GEN10 || {})),
       moves: Object.keys(w.moves).filter((m) => m !== "(No Move)").sort(),
       items: [...w.items].sort(),
       abilities: [...w.abilities].sort(),
@@ -185,7 +189,7 @@ function api(w) {
       w.calculate();
       return { a: readSide(0, a.moves || []), b: readSide(1, b.moves || []), ms: Math.round(performance.now() - t0) };
     },
-    /** attacker/defender: {forme, sps:{hp,at,df,sa,sd,sp}, nature, ability, item, moves[]} */
+    /** attacker/defender: {forme, sps:{hp,at,df,sa,sd,sp}, nature, ability, item, moves[], fainted} (fainted = aliados caidos, para Last Respects) */
     calculate({ attacker, defender, field = {} }) {
       const t0 = performance.now();
       quiet(() => { setSide("#p1", attacker); setSide("#p2", defender); setField(field); });

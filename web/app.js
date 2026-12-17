@@ -1,7 +1,7 @@
-import { createCalc } from "./calc.js?v=b4ef00c";
-import { createSpeedView } from "./speed.js?v=b4ef00c";
-import { createAnalysisView } from "./analysis.js?v=b4ef00c";
-import { spriteImg } from "./sprites.js?v=b4ef00c";
+import { createCalc } from "./calc.js?v=a0baa30";
+import { createSpeedView } from "./speed.js?v=a0baa30";
+import { createAnalysisView } from "./analysis.js?v=a0baa30";
+import { spriteImg } from "./sprites.js?v=a0baa30";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -97,7 +97,14 @@ function parseStatPoints(str) {
 const clean = (p) => ({ forme: p.forme, nature: p.nature, ability: p.ability, item: p.item, moves: [...p.moves], sps: { ...p.sps } });
 /** Forma Mega cuya piedra es `item` (p. ej. Dragonite + Dragoninite -> Mega Dragonite), o null. */
 const megaForItem = (forme, item) => (!item || isMega(forme) ? null : D.formesOf(forme).find((f) => isMega(f) && calc.formeDefaults(f).item === item) || null);
-async function defaultSet(forme) {
+/** Set que trae NCP para esa forma (para una Mega, el que lleve su piedra si lo hay), o null. */
+function ncpSet(forme) {
+  const list = Object.values(D.sets[forme] || D.sets[D.baseOf[forme]] || {});
+  const b = list.find((x) => isMega(forme) && x.item === D.megaStone[forme]) || list[0];
+  return b ? { item: b.item || "", ability: b.ability || "", nature: b.nature || "Hardy", moves: [...(b.moves || [])], sps: { ...b.sps } } : null;
+}
+/** Set mas usado segun Pikalytics; si no tiene datos de ese Pokemon, el de NCP (salvo metaOnly, para las tablas de meta). */
+async function defaultSet(forme, { metaOnly = false } = {}) {
   const d = await pikaFor(forme);
   const b = d?.builds?.[0];
   let s;
@@ -106,7 +113,7 @@ async function defaultSet(forme) {
     const sps = {};
     for (const [k, v] of Object.entries(d.spreads?.[0]?.spread || {})) if (PIKA_KEY[k]) sps[PIKA_KEY[k]] = v;
     s = { item: d.items?.[0]?.name || "", ability: d.abilities?.[0]?.name || "", nature: d.natures?.[0]?.name || "Hardy", moves: (d.moves || []).slice(0, 4).map((m) => m.name), sps };
-  } else s = { item: "", ability: "", nature: "Hardy", moves: [], sps: {} };
+  } else s = (!metaOnly && ncpSet(forme)) || { item: "", ability: "", nature: "Hardy", moves: [], sps: {} };
   forme = megaForItem(forme, s.item) || forme; // si el set mas usado lleva la Mega Stone, ya en forma Mega
   const fd = calc.formeDefaults(forme);
   if (isMega(forme)) { s.ability = fd.ability; s.item = fd.item; }
@@ -117,6 +124,7 @@ async function defaultSet(forme) {
 }
 
 // ---------- fichas (equipo y calculadora comparten el mismo formulario) ----------
+const NO_ITEM = "None"; // solo en pantalla: en los datos, sin objeto es ""
 function formeLabel(f) {
   const base = D.baseOf[f] || f;
   return f === base ? "Normal" : f.replace(base, "").replace(/^[\s-]+/, "").trim() || f;
@@ -151,7 +159,7 @@ async function cardHtml(p, key, { removable = false, extra = "" } = {}) {
     <div class="r lbl"><span>Ability</span><span>Item</span></div>
     <div class="r">
       <select data-f="ability" title="Ability">${abs.map((a) => `<option${a === p.ability ? " selected" : ""}>${esc(a)}</option>`).join("")}</select>
-      <input data-f="item" list="dl-items" value="${esc(p.item)}" placeholder="Item">
+      <input data-f="item" list="dl-items" value="${esc(p.item || NO_ITEM)}" placeholder="Item">
     </div>
     <div class="r lbl"><span>Moves</span></div>
     <div class="r">${mv(0)}${mv(1)}</div>
@@ -173,6 +181,8 @@ function refreshCard(el, p) {
   sp.classList.toggle("over", tot > MAX_TOTAL);
   const check = (sel, set) => el.querySelectorAll(sel).forEach((inp) => inp.classList.toggle("bad", !!inp.value && !set.has(inp.value)));
   check('[data-f^="move"]', sets.moves); check('[data-f="item"]', sets.items);
+  const lr = el.querySelector("[data-lr]"); // solo en la calculadora
+  if (lr) lr.hidden = !p.moves.includes("Last Respects");
 }
 /** Aplica un cambio de formulario a p. Devuelve el nuevo p y si hay que redibujar la ficha entera. */
 async function applyChange(p, target) {
@@ -201,6 +211,7 @@ async function applyChange(p, target) {
     return { p, full: true };
   }
   if (f?.startsWith("move")) p.moves[+f.slice(4)] = v.trim();
+  else if (f === "item") { p.item = v.trim() === NO_ITEM ? "" : v.trim(); target.value = p.item || NO_ITEM; }
   else if (f) p[f] = v.trim();
   return { p };
 }
@@ -226,7 +237,7 @@ function canonical(t, v) { // valor valido con sus mayusculas correctas, o null
   const f = t.dataset.f || "", lc = v.trim().toLowerCase();
   const find = (list) => list.find((x) => x.toLowerCase() === lc) || null;
   if (f === "species" || t.dataset.pick !== undefined) return resolveSpecies(v);
-  if (f === "item") return find(D.items);
+  if (f === "item") return find([NO_ITEM, ...D.items]);
   if (f.startsWith("move")) return find(D.moves);
   return v;
 }
@@ -395,7 +406,7 @@ async function importText(text) {
     const species = (nick ? nick[1] : head).trim();
     const forme = resolveSpecies(species) || pikaToNcp(species);
     if (!forme) { errors.push(species); continue; }
-    const p = { forme, item: item.trim(), ability: "", nature: "Hardy", moves: [], sps: {} };
+    const p = { forme, item: item.trim().toLowerCase() === "none" ? "" : item.trim(), ability: "", nature: "Hardy", moves: [], sps: {} };
     for (const l of lines.slice(1)) {
       if (l.startsWith("Ability:")) p.ability = l.slice(8).trim();
       else if (/^(EVs|SPs):/.test(l)) p.sps = parseStatPoints(l);
@@ -458,6 +469,8 @@ function calcExtra(side) {
       <label class="inl">HP <input type="number" min="0" max="100" data-x="hpPercent" value="${p.hpPercent ?? 100}"> %</label>
       <select data-x="status">${STATUSES.map((s) => `<option${s === (p.status || "Healthy") ? " selected" : ""}>${s}</option>`).join("")}</select>
     </div>
+    <label class="inl" data-lr title="Last Respects: 50 base power, +50 for each fainted ally">Last Respects <select data-x="fainted">${[0, 1, 2, 3]
+      .map((n) => `<option value="${n}"${n === (+p.fainted || 0) ? " selected" : ""}>${n} fainted ${n === 1 ? "ally" : "allies"} (${50 * (n + 1)} BP)</option>`).join("")}</select></label>
     <div class="row"><button data-save>Save set to team</button></div>
   </div>`;
 }
@@ -498,11 +511,12 @@ for (const side of ["a", "b"]) {
     if (t.dataset.sp) { if (t.value === "") t.value = 0; return; }
     if (t.dataset.boost) p.boosts = { ...p.boosts, [t.dataset.boost]: +t.value };
     else if (t.dataset.x === "hpPercent") { p.hpPercent = Math.max(0, Math.min(100, Math.round(+t.value) || 0)); t.value = p.hpPercent; }
+    else if (t.dataset.x === "fainted") p.fainted = +t.value;
     else if (t.dataset.x) p[t.dataset.x] = t.value;
     else {
       const prevAbility = p.ability;
       const r = await applyChange(p, t); if (!r) return;
-      cs[side] = { ...r.p, boosts: p.boosts, status: p.status, hpPercent: p.hpPercent };
+      cs[side] = { ...r.p, boosts: p.boosts, status: p.status, hpPercent: p.hpPercent, fainted: p.fainted };
       if (cs[side].ability !== prevAbility) autoField(cs[side]);
       if (r.full) { save(); await renderCalcCard(side); return scheduleCalc(); }
       refreshCard(t.closest(".card"), cs[side]);
@@ -599,13 +613,13 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=b4ef00c").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=a0baa30").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
-  sets.moves = new Set(D.moves); sets.items = new Set(D.items); sets.abilities = new Set(D.abilities);
+  sets.moves = new Set(D.moves); sets.items = new Set([NO_ITEM, ...D.items]); sets.abilities = new Set(D.abilities);
   $("#calcstate").textContent = `calculator: ready · ${Object.keys(D.pokedex).length} Pokémon`;
   $("#dl-species").innerHTML = Object.keys(D.pokedex).sort().map((k) => `<option value="${esc(k)}">`).join("");
-  $("#dl-items").innerHTML = D.items.map((k) => `<option value="${esc(k)}">`).join("");
+  $("#dl-items").innerHTML = [NO_ITEM, ...D.items].map((k) => `<option value="${esc(k)}">`).join("");
   try {
     index = await idx;
     $("#meta").textContent = `Pikalytics data ${index.data_date} (updated ${index.updated}) · ${index.format_id} · ${index.downloaded.length} with details`;
@@ -616,7 +630,7 @@ async function init() {
     newSet: (f) => defaultSet(f), selectTeam: (id) => { state.active = id; save(); renderTeam(); }, fetchPika, pikaToNcp, resolveSpecies, abilitiesFor,
     formeDefaults: (f) => calc.formeDefaults(f), onTeamChange: () => { save(); renderTeam(); } });
   analysis = createAnalysisView({ $, esc, D: () => D, team, members, teams: () => state.teams, types, spr,
-    index: () => index, pikaToNcp, newSet: (f) => defaultSet(f), calc: () => calc, autoWeather: AUTO_WEATHER, autoTerrain: AUTO_TERRAIN,
+    index: () => index, pikaToNcp, newSet: (f) => defaultSet(f, { metaOnly: true }), calc: () => calc, autoWeather: AUTO_WEATHER, autoTerrain: AUTO_TERRAIN,
     selectTeam: (id) => { state.active = id; save(); renderTeam(); } });
   showTab(load("ctb-tab", "builder"));
   setTimeout(() => speed.preload(), 500); // datos del meta para Speed, en segundo plano
