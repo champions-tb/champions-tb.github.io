@@ -1,8 +1,8 @@
-import { createCalc } from "./calc.js?v=ddc349d";
-import { createSpeedView } from "./speed.js?v=ddc349d";
-import { createAnalysisView } from "./analysis.js?v=ddc349d";
-import { spriteImg } from "./sprites.js?v=ddc349d";
-import { announce, keepFocus, settle } from "./ui.js?v=ddc349d";
+import { createCalc } from "./calc.js?v=15e845b";
+import { createSpeedView } from "./speed.js?v=15e845b";
+import { createAnalysisView } from "./analysis.js?v=15e845b";
+import { spriteImg } from "./sprites.js?v=15e845b";
+import { announce, keepFocus, settle } from "./ui.js?v=15e845b";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -645,7 +645,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=ddc349d").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=15e845b").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set([NO_ITEM, ...D.items]); sets.abilities = new Set(D.abilities);

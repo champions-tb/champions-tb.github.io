@@ -3,7 +3,7 @@
 // - Matchups: cada rival del meta (con su set mas usado) contra el equipo, con el motor de daño de NCP: a quien hace OHKO o 2HKO
 //   y quien del equipo es respuesta (ver answerWhy). Los ataques de dos turnos (Electro Shot, Solar Beam...) cuentan como de uno (decision de Pablo).
 // Team defense usa la tabla de tipos de NCP; las habilidades siguen a immunityChecks() y a los modificadores de damage_MASTER.js.
-import { moreButton, toggleMore } from "./ui.js?v=ddc349d";
+import { moreButton, toggleMore } from "./ui.js?v=15e845b";
 
 const TYPES = ["Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison", "Ground", "Flying", "Psychic", "Bug",
   "Rock", "Ghost", "Dragon", "Dark", "Steel", "Fairy"];
