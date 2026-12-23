@@ -1,8 +1,8 @@
-import { createCalc } from "./calc.js?v=15e845b";
-import { createSpeedView } from "./speed.js?v=15e845b";
-import { createAnalysisView } from "./analysis.js?v=15e845b";
-import { spriteImg } from "./sprites.js?v=15e845b";
-import { announce, keepFocus, settle } from "./ui.js?v=15e845b";
+import { createCalc } from "./calc.js?v=e1fe888";
+import { createSpeedView } from "./speed.js?v=e1fe888";
+import { createAnalysisView } from "./analysis.js?v=e1fe888";
+import { spriteImg } from "./sprites.js?v=e1fe888";
+import { announce, keepFocus, settle } from "./ui.js?v=e1fe888";
 
 const STATS = [["hp", "HP"], ["at", "Atk"], ["df", "Def"], ["sa", "SpA"], ["sd", "SpD"], ["sp", "Spe"]];
 const SL = Object.fromEntries(STATS);
@@ -184,7 +184,17 @@ function refreshCard(el, p) {
   check('[data-f^="move"]', sets.moves); check('[data-f="item"]', sets.items);
   const lr = el.querySelector("[data-lr]"); // solo en la calculadora
   if (lr) lr.hidden = !p.moves.includes("Last Respects");
+  const ab = el.querySelector("[data-abon]"), def = calc.toggleDefault(p.ability); // tambien solo en la calculadora
+  if (ab) {
+    ab.hidden = def === null;
+    ab.title = ABILITY_ON_HINT[p.ability] || "";
+    ab.querySelector("span").textContent = `${p.ability} active`;
+    ab.querySelector("input").checked = p.abilityOn ?? !!def;
+  }
 }
+// Casilla "activa" de la calculadora: lo que hace cada habilidad cuando esta marcada.
+const ABILITY_ON_HINT = { "Flash Fire": "Fire moves are boosted (it was hit by a Fire move)", Stakeout: "The target has just switched in",
+  "Slow Start": "Attack and Speed are halved", Protean: "Its type changes to the move's type", Libero: "Its type changes to the move's type" };
 /** Aplica un cambio de formulario a p. Devuelve el nuevo p y si hay que redibujar la ficha entera. */
 async function applyChange(p, target) {
   const f = target.dataset.f, sp = target.dataset.sp, v = target.value;
@@ -485,6 +495,13 @@ function renderField() {
     $("#" + id).innerHTML = list.map((v) => `<label><input type="radio" name="f-${id}" value="${esc(v)}"${v === cur ? " checked" : ""}><span>${esc(v || "None")}</span></label>`).join("");
   }
 }
+/** Special Order (Mega Tatsugiri) sube +1 SpA al entrar: se pone en su nivel al llegar a la calculadora y se quita si deja de tenerla. */
+function entryBoost(p, prev) {
+  if (!p || p.ability === prev) return;
+  const sa = +p.boosts?.sa || 0;
+  if (p.ability === "Special Order") p.boosts = { ...p.boosts, sa: Math.min(6, sa + 1) };
+  else if (prev === "Special Order" && sa > 0) p.boosts = { ...p.boosts, sa: sa - 1 };
+}
 function calcExtra(side) {
   const p = cs[side];
   const boosts = ["at", "df", "sa", "sd", "sp"].map((k) => `<label>${SL[k]}<select data-boost="${k}" aria-label="${SL[k]} stage">${[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6]
@@ -495,6 +512,7 @@ function calcExtra(side) {
       <label class="inl">HP <input type="number" min="0" max="100" data-x="hpPercent" value="${p.hpPercent ?? 100}"> %</label>
       <select data-x="status" aria-label="Status">${STATUSES.map((s) => `<option${s === (p.status || "Healthy") ? " selected" : ""}>${s}</option>`).join("")}</select>
     </div>
+    <label class="inl" data-abon hidden><input type="checkbox" data-x="abilityOn"><span></span></label>
     <label class="inl" data-lr title="Last Respects: 50 base power, +50 for each fainted ally">Last Respects <select data-x="fainted">${[0, 1, 2, 3]
       .map((n) => `<option value="${n}"${n === (+p.fainted || 0) ? " selected" : ""}>${n} fainted ${n === 1 ? "ally" : "allies"} (${50 * (n + 1)} BP)</option>`).join("")}</select></label>
     <div class="row"><button data-save>Save set to team</button></div>
@@ -528,25 +546,27 @@ for (const side of ["a", "b"]) {
       if (v.startsWith("team:")) cs[side] = clean(members()[+v.slice(5)]);
       else if (v.startsWith("meta:")) cs[side] = await defaultSet(v.slice(5));
       else return;
-      autoField(cs[side]); save(); await renderCalcCard(side); return scheduleCalc();
+      entryBoost(cs[side]); autoField(cs[side]); save(); await renderCalcCard(side); return scheduleCalc();
     }
     if (t.dataset.pick !== undefined) { // ficha vacia: escribir el nombre
       const f = resolveSpecies(t.value); if (!f) return;
       cs[side] = await defaultSet(f);
-      autoField(cs[side]); save(); await renderCalcCard(side); return scheduleCalc();
+      entryBoost(cs[side]); autoField(cs[side]); save(); await renderCalcCard(side); return scheduleCalc();
     }
     const p = cs[side]; if (!p) return;
     if (t.dataset.sp) { if (t.value === "") t.value = 0; return; }
     if (t.dataset.boost) p.boosts = { ...p.boosts, [t.dataset.boost]: +t.value };
     else if (t.dataset.x === "hpPercent") { p.hpPercent = Math.max(0, Math.min(100, Math.round(+t.value) || 0)); t.value = p.hpPercent; }
     else if (t.dataset.x === "fainted") p.fainted = +t.value;
+    else if (t.dataset.x === "abilityOn") p.abilityOn = t.checked;
     else if (t.dataset.x) p[t.dataset.x] = t.value;
     else {
       const prevAbility = p.ability;
       const r = await applyChange(p, t); if (!r) return;
       cs[side] = { ...r.p, boosts: p.boosts, status: p.status, hpPercent: p.hpPercent, fainted: p.fainted };
-      if (cs[side].ability !== prevAbility) autoField(cs[side]);
-      if (r.full) { save(); await renderCalcCard(side); return scheduleCalc(); }
+      const sa = cs[side].boosts?.sa;
+      if (cs[side].ability !== prevAbility) { delete cs[side].abilityOn; entryBoost(cs[side], prevAbility); autoField(cs[side]); }
+      if (r.full || cs[side].boosts?.sa !== sa) { save(); await renderCalcCard(side); return scheduleCalc(); }
       refreshCard(t.closest(".card"), cs[side]);
     }
     save(); scheduleCalc();
@@ -645,7 +665,7 @@ async function init() {
     if (!r.ok) throw new Error(j.error || `No meta data (HTTP ${r.status})`);
     return j;
   });
-  const abil = fetch("web/data/abilities.json?v=15e845b").then((r) => r.json()).catch(() => ({}));
+  const abil = fetch("web/data/abilities.json?v=e1fe888").then((r) => r.json()).catch(() => ({}));
   try { calc = await createCalc(); } catch (e) { $("#calcstate").textContent = "calculator: " + e.message; return; }
   D = calc.data; ABIL = await abil;
   sets.moves = new Set(D.moves); sets.items = new Set([NO_ITEM, ...D.items]); sets.abilities = new Set(D.abilities);
@@ -668,6 +688,7 @@ async function init() {
   setTimeout(() => speed.preload(), 500); // datos del meta para Speed, en segundo plano
   if (!cs.a && members()[0]) cs.a = clean(members()[0]);
   if (!cs.b) { const n = index.downloaded.map(pikaToNcp).find((f) => f && f !== cs.a?.forme); if (n) cs.b = await defaultSet(n); }
+  for (const p of [cs.a, cs.b]) if (p?.boosts?.sa === undefined) entryBoost(p); // recien puestas o guardadas sin niveles
   renderField();
   renderSideFlags();
   await Promise.all([renderCalcCard("a"), renderCalcCard("b")]);

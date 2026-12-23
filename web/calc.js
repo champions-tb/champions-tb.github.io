@@ -66,6 +66,10 @@ function api(w) {
     w.calcQueue++;
     try { return fn(); } finally { w.calcQueue--; }
   }
+  // Copia de ABILITY_TOGGLE_ON / _OFF de ap_calc.js (gen >= 9), sin Intimidate. null = la habilidad no tiene casilla.
+  const TOGGLE_ON = ["Slow Start", "Protean", "Libero", "Intrepid Sword", "Dauntless Shield", "Supersweet Syrup"];
+  const TOGGLE_OFF = ["Flash Fire", "Plus", "Minus", "Trace", "Stakeout", "Sand Spit", "Battle Bond", "Electromorphosis", "Wind Power", "Seed Sower"];
+  const toggleDefault = (ab) => (TOGGLE_ON.includes(ab) ? true : TOGGLE_OFF.includes(ab) ? false : null);
   const okMove = (m) => m && m in w.moves ? m : "(No Move)";
   const okItem = (i) => (i && w.items.includes(i) ? i : "");
   function setSide(side, p) {
@@ -75,6 +79,10 @@ function api(w) {
     for (const s of STATS) root.find(`.${s} .sps`).val(sps[s] ?? 0).trigger("input").trigger("change");
     if (p.nature) root.find("select.nature").val(p.nature).trigger("change");
     if (p.ability) root.find("select.ability").val(p.ability).trigger("change");
+    // Casilla "activa" de NCP (Flash Fire, Slow Start...): NCP la pone por defecto al elegir la habilidad; aqui manda abilityOn.
+    // Intimidate (que NCP marca) baja el ataque del rival sin que se vea en sus niveles: siempre apagada, se pone el -1 a mano.
+    if (p.ability === "Intimidate") root.find(".abilityToggle").prop("checked", false);
+    else if (toggleDefault(p.ability) !== null) root.find(".abilityToggle").prop("checked", p.abilityOn ?? toggleDefault(p.ability));
     root.find("select.item").val(okItem(p.item)).trigger("change");
     const slots = root.find("select.move-selector");
     for (let i = 0; i < 4; i++) {
@@ -85,7 +93,13 @@ function api(w) {
     }
     const crits = root.find(".move-crit");
     for (let i = 0; i < 4; i++) crits.eq(i).prop("checked", !!(p.crit || [])[i]);
-    for (const s of ["at", "df", "sa", "sd", "sp"]) root.find(`.${s} .boost`).val(String((p.boosts || {})[s] || 0)).trigger("change");
+    // Special Order (Mega Tatsugiri): NCP suma siempre +1 SpA sin enseñarlo. Aqui p.boosts.sa es el nivel total (la app pone el +1
+    // al entrar en la calculadora; sin boosts, como en Analysis, vale +1), asi que a NCP se le pasa uno menos.
+    const so = p.ability === "Special Order";
+    for (const s of ["at", "df", "sa", "sd", "sp"]) {
+      const n = so && s === "sa" ? Math.max(-6, ((p.boosts || {}).sa ?? 1) - 1) : (p.boosts || {})[s] || 0;
+      root.find(`.${s} .boost`).val(String(n)).trigger("change");
+    }
     root.find(".status").val(p.status || "Healthy").trigger("change");
     root.find(".percent-hp").val(p.hpPercent ?? 100).trigger("change").trigger("keyup");
   }
@@ -163,6 +177,8 @@ function api(w) {
     /** Lee un set una vez; matchup(snapA, snapB, field) da los ataques de cada lado (null si no hacen daño directo) y sus velocidades finales. */
     snapshot,
     matchup,
+    /** Valor por defecto de la casilla "activa" de una habilidad (Intimidate, Flash Fire...), o null si no tiene. */
+    toggleDefault,
     data: {
       pokedex,
       baseOf,
